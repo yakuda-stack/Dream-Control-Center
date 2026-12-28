@@ -4,7 +4,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::web::{self, SendProblem};
-use super::{list, vendor};
+use super::{Problem, Release, list, vendor};
 use crate::board::Board;
 use crate::root::user_config;
 
@@ -59,6 +59,33 @@ impl Report {
                 text: format!("Not in the BIOS list. Installed: {installed}\n{page}\n{block}"),
                 link: String::new(),
             },
+        })
+    }
+
+    pub fn broken(board: &Board, release: &Release, problem: Problem) -> Option<Self> {
+        let reason = match problem {
+            Problem::Refused => "The vendor refused the download",
+            Problem::NotListed => "The file was not found (404)",
+            Problem::Damaged => "The checksum is different or the archive is damaged",
+            Problem::WrongBoard => "The file is for a different mainboard",
+            Problem::NoImage => "There is no clear BIOS file in the archive",
+            Problem::Offline | Problem::Disk => return None,
+        };
+        let mark = release.sha256.get(..8).unwrap_or_default();
+        Some(Self {
+            kind: "bios_broken",
+            title: format!(
+                "{} {} {} ({mark})",
+                board.vendor_name, board.model, release.version
+            ),
+            text: format!(
+                "The entry in the BIOS list does not work. {reason}.\nInstalled: {}\nLink: {}\nSHA-256: {}\n{}",
+                board.bios_version,
+                release.url,
+                release.sha256,
+                vendor::page(board, "")
+            ),
+            link: release.url.clone(),
         })
     }
 
@@ -144,6 +171,24 @@ mod tests {
         let payload = report.payload();
         let keys: Vec<&String> = payload.as_object().unwrap().keys().collect();
         assert_eq!(keys, ["consent", "kind", "link", "text", "title"]);
+    }
+
+    #[test]
+    fn describes_a_broken_entry() {
+        let release = Release {
+            version: "1.A94".into(),
+            date: String::new(),
+            url: "https://download.msi.com/bos_exe/mb/7E51v1A94.zip".into(),
+            sha256: "5f945a9a91b2".into(),
+            notes: String::new(),
+        };
+        let report = Report::broken(&msi(), &release, Problem::NotListed).unwrap();
+        assert_eq!(report.kind, "bios_broken");
+        assert_eq!(report.title, "MSI MAG X870 TOMAHAWK WIFI 1.A94 (5f945a9a)");
+        assert!(report.text.contains("404"));
+        assert_eq!(report.link, release.url);
+        assert_eq!(Report::broken(&msi(), &release, Problem::Offline), None);
+        assert_eq!(Report::broken(&msi(), &release, Problem::Disk), None);
     }
 
     #[test]

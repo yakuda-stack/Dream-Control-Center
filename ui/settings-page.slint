@@ -49,7 +49,7 @@ export component SettingsPage inherits Rectangle {
         }
         SwitchRow {
             title: @tr("Report BIOS versions automatically");
-            detail: @tr("Sends missing mainboards and new BIOS versions to the developer. Only mainboard, BIOS version, link and checksum, no name and no serial number.");
+            detail: @tr("Sends missing mainboards, new BIOS versions and broken downloads to the developer. Only mainboard, BIOS version, link, checksum and the error, no name and no serial number.");
             checked <=> Bios.auto-report;
             toggled => { Bios.set-auto-report(self.checked); }
         }

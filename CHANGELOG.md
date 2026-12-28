@@ -52,3 +52,4 @@
 - BIOS list: 18 more MSI boards for AM4 and AM5, now 34
 - Fixed: USB sticks with partitions were not recognised as FAT32, so formatting ended with an error and the BIOS file was not copied
 - `packaging/desktop-entry.sh`: menu entry and window icon under Wayland for builds from source
+- Broken downloads from the BIOS list can be reported; the vendor page is offered right away as another way

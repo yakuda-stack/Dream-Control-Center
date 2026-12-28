@@ -24,6 +24,7 @@ struct Work {
     source: Option<PathBuf>,
     sticks: Vec<Stick>,
     to_format: Option<Stick>,
+    broken: Option<Problem>,
 }
 
 static WORK: Mutex<Work> = Mutex::new(Work {
@@ -32,6 +33,7 @@ static WORK: Mutex<Work> = Mutex::new(Work {
     source: None,
     sticks: Vec::new(),
     to_format: None,
+    broken: None,
 });
 
 static WATCH: Mutex<Option<Watch>> = Mutex::new(None);
@@ -112,10 +114,13 @@ fn open_in_browser(page: String) {
 fn current_report(window: &AppWindow) -> Option<Report> {
     let bios = window.global::<Bios>();
     let board = board::detect(&Root::from_env());
+    let work = work();
+    if let Some((release, problem)) = work.release.as_ref().zip(work.broken) {
+        return Report::broken(&board, release, problem);
+    }
     if !bios.get_can_report() {
         return Report::new(&board, None);
     }
-    let work = work();
     let own = Own {
         archive: work.source.as_deref()?,
         image: work.image.as_deref()?,
@@ -311,7 +316,12 @@ fn start_file(weak: &slint::Weak<AppWindow>) -> bool {
     if bios.get_file() == BiosFile::Loading || is_copying(&bios) {
         return false;
     }
-    work().image = None;
+    {
+        let mut work = work();
+        work.image = None;
+        work.broken = None;
+    }
+    bios.set_broken_entry(false);
     bios.set_can_report(false);
     bios.set_report(BiosReport::None);
     bios.set_progress(0.0);
@@ -334,6 +344,13 @@ fn show_file(
 ) {
     let _ = weak.upgrade_in_event_loop(move |window| {
         let bios = window.global::<Bios>();
+        let broken = result.as_ref().err().copied().filter(|problem| {
+            own.is_none()
+                && !bios.get_reported().is_empty()
+                && !matches!(problem, Problem::Offline | Problem::Disk)
+        });
+        work().broken = broken;
+        bios.set_broken_entry(broken.is_some());
         let state = match result {
             Ok(image) => {
                 bios.set_file_name(file_name(&image.path).into());
@@ -369,7 +386,8 @@ fn show_file(
             Err(Problem::Disk) => BiosFile::Disk,
         };
         bios.set_file(state);
-        if state == BiosFile::Ready && bios.get_can_report() && bios.get_auto_report() {
+        let new_version = state == BiosFile::Ready && bios.get_can_report();
+        if bios.get_auto_report() && (new_version || broken.is_some()) {
             send_report(&window);
         }
     });

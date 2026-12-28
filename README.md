@@ -22,7 +22,7 @@ A simple alternative to tools like MSI Center, for people who just want it to wo
 - Runs in the system tray if you like
 - Fans keep following the curve without an open window (small system service, set up with one password prompt)
 - BIOS update helper: finds the newest BIOS for your board, downloads and checks it (MSI and ASUS), copies it to a USB stick (and formats the stick to FAT32 if needed, only after you confirm) and restarts into the BIOS. If a vendor does not allow that, it opens the vendor page and recognises the finished file in your download folder. It never flashes from Linux
-- Shared BIOS list ([bios-list.json](bios-list.json)) for vendors that block the automatic search; missing boards and new versions can be reported from the app, with or without a GitHub account
+- Shared BIOS list ([bios-list.json](bios-list.json)) for vendors that block the automatic search; missing boards, new versions and broken downloads can be reported from the app, with or without a GitHub account
 - Safe by default: full speed from 95 °C, minimum speeds, pump stays with the BIOS, and the BIOS takes over if anything fails
 
 Planned: updates for system and drivers, RGB lighting, profile import/export. See [build.md](build.md).
@@ -51,7 +51,7 @@ dream-control-center --report
 
 ## Internet access
 
-Only the BIOS page goes online: opening it asks MSI or ASUS for the newest version, using your mainboard name. If there is no answer, it loads the BIOS list from GitHub. Reports (mainboard, BIOS version, link and checksum, no name or serial number) go through a Cloudflare relay to the project Discord. They are only sent when you press the button or turn on automatic reports.
+Only the BIOS page goes online: opening it asks MSI or ASUS for the newest version, using your mainboard name. If there is no answer, it loads the BIOS list from GitHub. Reports (mainboard, BIOS version, link, checksum and the error, no name or serial number) go through a Cloudflare relay to the project Discord. They are only sent when you press the button or turn on automatic reports.
 
 ## Note
 

@@ -74,14 +74,20 @@ component Risk inherits HorizontalLayout {
 
 component ReportBox inherits VerticalLayout {
     in property <string> text;
+    in property <bool> vendor-page;
     spacing: 8px;
     alignment: start;
     Text { text: root.text; color: Theme.text; font-size: 13px; wrap: word-wrap; }
     HorizontalLayout {
         alignment: start;
         spacing: 8px;
+        if root.vendor-page: Button {
+            primary: true;
+            text: @tr("Open vendor page");
+            clicked => { Bios.open-page(); }
+        }
         Button {
-            primary: Bios.report != BiosReport.sent;
+            primary: !root.vendor-page && Bios.report != BiosReport.sent;
             enabled: Bios.report != BiosReport.sent && Bios.report != BiosReport.sending;
             text: Bios.report == BiosReport.sending ? @tr("Sending …") : @tr("Report without account");
             clicked => { Bios.send-report(); }
@@ -98,12 +104,12 @@ component ReportBox inherits VerticalLayout {
             : @tr("Not sent, the report was not accepted. Please use the GitHub issue.");
     }
     CheckBox {
-        text: @tr("Report missing mainboards and new versions automatically from now on");
+        text: @tr("Report missing mainboards, new versions and broken downloads automatically from now on");
         checked <=> Bios.auto-report;
         toggled => { Bios.set-auto-report(self.checked); }
     }
     Text {
-        text: @tr("Only mainboard, BIOS version, link and checksum are sent. No name, no serial number.");
+        text: @tr("Only mainboard, BIOS version, link, checksum and the error are sent. No name, no serial number.");
         color: Theme.muted;
         font-size: 12px;
         wrap: word-wrap;
@@ -296,12 +302,18 @@ export component BiosPage inherits Rectangle {
                             color: Theme.danger;
                             font-size: 13px;
                             wrap: word-wrap;
-                            text: Bios.file == BiosFile.damaged ? @tr("The file is damaged or incomplete. Download it again.")
+                            text: Bios.broken-entry && Bios.file == BiosFile.damaged ? @tr("The file does not match the checksum in the list. {} may have replaced it.", Bios.vendor)
+                                : Bios.broken-entry && Bios.file == BiosFile.refused ? @tr("{} refused the download. The file may have been removed or replaced.", Bios.vendor)
+                                : Bios.file == BiosFile.damaged ? @tr("The file is damaged or incomplete. Download it again.")
                                 : Bios.file == BiosFile.wrong-board ? @tr("This file is for a different mainboard. It will not be used.")
                                 : Bios.file == BiosFile.no-image ? @tr("No clear BIOS file was found in it.")
                                 : Bios.file == BiosFile.offline ? @tr("The download was interrupted. Check your internet connection.")
                                 : Bios.file == BiosFile.refused ? @tr("The vendor refused the download. Load the file on the vendor page and choose it here.")
                                 : @tr("The file could not be read or saved.");
+                        }
+                        if Bios.broken-entry: ReportBox {
+                            vendor-page: true;
+                            text: @tr("Load the file on the vendor page, it is then recognised by itself. Report the broken entry, so that it gets repaired:");
                         }
                     }
                     Line { }
