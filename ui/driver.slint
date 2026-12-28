@@ -1,0 +1,164 @@
+import { Button, TextEdit } from "std-widgets.slint";
+import { Theme, Driver, DriverPlan, DriverStep, DriverOutcome, Overview } from "types.slint";
+import { Dialog } from "dialogs.slint";
+
+export component DriverBanner inherits Rectangle {
+    private property <bool> can-act: Driver.plan != DriverPlan.manual;
+    background: #1d1a14;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: #8a6a2c;
+    VerticalLayout {
+        padding: 18px;
+        spacing: 10px;
+        Text {
+            text: Driver.plan == DriverPlan.search || Driver.plan == DriverPlan.manual
+                ? @tr("Your fans cannot be controlled yet")
+                : @tr("Your fans can only be read so far");
+            color: Theme.warning;
+            font-size: 15px;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+        Text {
+            text: Driver.plan == DriverPlan.search
+                ? @tr("Often only the right driver has to be loaded. Linux already brings many of them.")
+                : Driver.plan == DriverPlan.manual
+                    ? @tr("There is no automatic way for this mainboard yet. This page may help: {}", "docs.coolercontrol.org/devices/motherboards")
+                    : @tr("Your mainboard needs a different driver that can also control the fans.");
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+        if root.can-act: HorizontalLayout {
+            alignment: start;
+            Button {
+                primary: true;
+                enabled: !Driver.running;
+                text: Driver.plan == DriverPlan.search ? @tr("Search for fans") : @tr("Set up driver");
+                clicked => {
+                    if Driver.plan == DriverPlan.search {
+                        Driver.search();
+                    } else {
+                        Driver.outcome = DriverOutcome.none;
+                        Driver.open = true;
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Item inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> detail;
+    in property <color> dot: Theme.accent;
+    spacing: 12px;
+    VerticalLayout {
+        padding-top: 6px;
+        alignment: start;
+        Rectangle { width: 8px; height: 8px; border-radius: 4px; background: root.dot; }
+    }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        Text { text: root.title; color: Theme.text; wrap: word-wrap; }
+        if root.detail != "": Text { text: root.detail; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
+component Output inherits TextEdit {
+    height: 170px;
+    read-only: true;
+    font-size: 12px;
+    wrap: no-wrap;
+}
+
+export component DriverDialog inherits Dialog {
+    in property <bool> blocked;
+    private property <bool> plan-view: !Driver.running && Driver.outcome == DriverOutcome.none;
+    private property <bool> show-commands: Driver.plan == DriverPlan.commands;
+    private property <bool> broken: Driver.outcome == DriverOutcome.failed || Driver.outcome == DriverOutcome.unloaded || Driver.outcome == DriverOutcome.headers;
+    title: Driver.running ? @tr("One moment …") : root.plan-view ? @tr("Set up fan driver") : @tr("Result");
+    message: Driver.running ? (
+            Driver.step == DriverStep.waiting ? @tr("The system asks for your password.")
+            : Driver.step == DriverStep.search ? @tr("Searching for the fan chip …")
+            : Driver.step == DriverStep.packages ? @tr("Installing what is needed to build the driver. This can take a few minutes.")
+            : Driver.step == DriverStep.build ? @tr("Building the driver …")
+            : Driver.step == DriverStep.install ? @tr("Installing the driver. This can take a few minutes.")
+            : Driver.step == DriverStep.load ? @tr("Loading the driver …")
+            : @tr("Testing the fans. They get quieter first and then loud for a few seconds."))
+        : root.plan-view ? Overview.board-name + " · " + Driver.distro
+        : Driver.outcome == DriverOutcome.works ? @tr("Your fans can be controlled. In the test one fan went from {} to {} RPM.", Driver.slow, Driver.fast)
+        : Driver.outcome == DriverOutcome.silent ? (Driver.can-boost
+            ? @tr("The driver is loaded, but the fans do not react. Newer MSI boards need an extra setting for that. The driver still calls it a trial feature.")
+            : @tr("The driver is loaded, but the fans did not react in the test. Check in the BIOS whether the fans are set to a fixed speed."))
+        : Driver.outcome == DriverOutcome.useless ? @tr("The extra setting did not help and was removed again. Check in the BIOS whether the fans are set to a fixed speed.")
+        : Driver.outcome == DriverOutcome.no-fans ? @tr("The driver works, but no running fan was found for the test.")
+        : Driver.outcome == DriverOutcome.ready ? @tr("Found. Your fans can be controlled now, also after a restart.")
+        : Driver.outcome == DriverOutcome.read-only ? @tr("The fan chip was found, but this driver can only read it. Close this window to see the next step.")
+        : Driver.outcome == DriverOutcome.nothing-found ? @tr("No fan chip was found with the drivers of Linux.")
+        : Driver.outcome == DriverOutcome.reboot ? @tr("Your system was updated and has to be restarted first. Then try again.")
+        : Driver.outcome == DriverOutcome.headers ? @tr("The matching headers for your kernel are missing, so the driver cannot be built.")
+        : Driver.outcome == DriverOutcome.unloaded ? (Driver.signed-only
+            ? @tr("The driver could not be loaded. Your system only accepts signed drivers. The old driver is active again.")
+            : @tr("The driver could not be loaded. The old driver is active again."))
+        : @tr("That did not work. The last messages are below.");
+
+    if root.plan-view && Driver.plan == DriverPlan.install && !root.show-commands: VerticalLayout {
+        spacing: 12px;
+        Item { title: @tr("Install the driver"); detail: @tr("nct6687d-dkms-git from the AUR, which is run by the community"); }
+        Item { title: @tr("Block the old driver"); detail: @tr("nct6683 can only read"); }
+        Item { title: @tr("Load the new driver at every start"); }
+        Item { title: @tr("Test the fans for a few seconds"); }
+        if Driver.signed-only: Item {
+            dot: Theme.warning;
+            title: @tr("Your system only accepts signed drivers");
+            detail: @tr("If the new driver is not signed, it cannot be loaded. Then the old driver stays active.");
+        }
+    }
+    if root.plan-view && root.show-commands: VerticalLayout {
+        spacing: 12px;
+        if Driver.plan == DriverPlan.commands: Text {
+            text: @tr("On your system this does not work automatically yet. You can enter these commands in a terminal:");
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+        Output { text: Driver.commands; }
+        if Driver.signed-only: Text {
+            text: @tr("Your system only accepts signed drivers. You may have to confirm a key at the next start.");
+            color: Theme.warning;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+    }
+    if root.broken && Driver.log != "": Output { text: Driver.log; }
+    if root.blocked && (root.plan-view || Driver.outcome == DriverOutcome.silent): Text {
+        text: @tr("Another program controls the fans. Press Fix at the top first.");
+        color: Theme.warning;
+        font-size: 13px;
+        wrap: word-wrap;
+    }
+    if !Driver.running: HorizontalLayout {
+        alignment: end;
+        spacing: 8px;
+        if root.plan-view && Driver.plan == DriverPlan.install: Button {
+            text: root.show-commands ? @tr("Show steps") : @tr("Show commands");
+            clicked => { root.show-commands = !root.show-commands; }
+        }
+        Button {
+            text: @tr("Close");
+            clicked => { Driver.open = false; }
+        }
+        if root.plan-view && Driver.plan == DriverPlan.install: Button {
+            primary: true;
+            enabled: !root.blocked;
+            text: @tr("Set up");
+            clicked => { Driver.install(); }
+        }
+        if Driver.outcome == DriverOutcome.silent && Driver.can-boost: Button {
+            primary: true;
+            enabled: !root.blocked;
+            text: @tr("Try extra setting");
+            clicked => { Driver.boost(); }
+        }
+    }
+}

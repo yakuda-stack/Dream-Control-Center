@@ -1,0 +1,413 @@
+import { Button, CheckBox, ComboBox, ScrollView, TextEdit } from "std-widgets.slint";
+import { Theme, Overview, Bios, BiosSearch, BiosFile, BiosReport, BiosCopy } from "types.slint";
+import { Panel } from "parts.slint";
+import { Dialog } from "dialogs.slint";
+
+component Version inherits VerticalLayout {
+    in property <string> name;
+    in property <string> value;
+    in property <string> date;
+    in property <color> tint: Theme.text;
+    spacing: 4px;
+    alignment: center;
+    Text { text: root.name; color: Theme.muted; font-size: 13px; }
+    Text { text: root.value; color: root.tint; font-size: 20px; font-weight: 700; }
+    if root.date != "": Text { text: root.date; color: Theme.muted; font-size: 12px; }
+}
+
+component Step inherits HorizontalLayout {
+    in property <string> number;
+    in property <string> title;
+    in property <string> detail;
+    in property <bool> done;
+    spacing: 16px;
+    VerticalLayout {
+        alignment: start;
+        Rectangle {
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            background: root.done ? Theme.accent : Theme.selected;
+            if !root.done: Text { text: root.number; color: Theme.accent; font-weight: 700; }
+            if root.done: Path {
+                width: 14px;
+                height: 11px;
+                viewbox-width: 14;
+                viewbox-height: 11;
+                commands: "M 1 6 L 5 10 L 13 1";
+                stroke: #06202b;
+                stroke-width: 2px;
+            }
+        }
+    }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 8px;
+        alignment: start;
+        Text { text: root.title; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
+        Text { text: root.detail; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+        @children
+    }
+}
+
+component Line inherits Rectangle {
+    height: 1px;
+    background: Theme.line;
+}
+
+component Note inherits Text {
+    color: Theme.warning;
+    font-size: 13px;
+    wrap: word-wrap;
+}
+
+component Risk inherits HorizontalLayout {
+    in property <string> text;
+    spacing: 10px;
+    VerticalLayout {
+        padding-top: 7px;
+        alignment: start;
+        Rectangle { width: 6px; height: 6px; border-radius: 3px; background: Theme.warning; }
+    }
+    Text { horizontal-stretch: 1; text: root.text; color: Theme.text; wrap: word-wrap; }
+}
+
+component ReportBox inherits VerticalLayout {
+    in property <string> text;
+    spacing: 8px;
+    alignment: start;
+    Text { text: root.text; color: Theme.text; font-size: 13px; wrap: word-wrap; }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        Button {
+            primary: Bios.report != BiosReport.sent;
+            enabled: Bios.report != BiosReport.sent && Bios.report != BiosReport.sending;
+            text: Bios.report == BiosReport.sending ? @tr("Sending …") : @tr("Report without account");
+            clicked => { Bios.send-report(); }
+        }
+        Button { text: @tr("Open GitHub issue"); clicked => { Bios.open-issue(); } }
+    }
+    if Bios.report == BiosReport.sent: Text { text: @tr("Reported, thank you!"); color: Theme.accent; font-size: 13px; }
+    if Bios.report == BiosReport.offline || Bios.report == BiosReport.too-many || Bios.report == BiosReport.refused: Text {
+        color: Theme.danger;
+        font-size: 13px;
+        wrap: word-wrap;
+        text: Bios.report == BiosReport.offline ? @tr("Not sent, there is no connection.")
+            : Bios.report == BiosReport.too-many ? @tr("Not sent, too many reports. Try again in an hour.")
+            : @tr("Not sent, the report was not accepted. Please use the GitHub issue.");
+    }
+    CheckBox {
+        text: @tr("Report missing mainboards and new versions automatically from now on");
+        checked <=> Bios.auto-report;
+        toggled => { Bios.set-auto-report(self.checked); }
+    }
+    Text {
+        text: @tr("Only mainboard, BIOS version, link and checksum are sent. No name, no serial number.");
+        color: Theme.muted;
+        font-size: 12px;
+        wrap: word-wrap;
+    }
+}
+
+export component NotesDialog inherits Dialog {
+    title: @tr("Changes in {}", Bios.latest);
+    message: @tr("Text from {}", Bios.vendor);
+    box-height: 420px;
+    TextEdit {
+        vertical-stretch: 1;
+        read-only: true;
+        wrap: word-wrap;
+        font-size: 13px;
+        text: Bios.notes;
+    }
+    HorizontalLayout {
+        alignment: end;
+        spacing: 8px;
+        Button { text: @tr("Open vendor page"); clicked => { Bios.open-page(); } }
+        Button { text: @tr("Close"); clicked => { Bios.notes-open = false; } }
+    }
+}
+
+export component FormatDialog inherits Dialog {
+    title: @tr("Format USB stick?");
+    message: Bios.format-name;
+    Text {
+        text: @tr("All files on this stick will be deleted. This cannot be undone. Afterwards the stick has FAT32 and the BIOS file is copied.");
+        color: Theme.text;
+        wrap: word-wrap;
+    }
+    if Bios.format-large: Text {
+        text: @tr("This drive is unusually large for a stick. Is it perhaps an external hard drive with your data?");
+        color: Theme.danger;
+        wrap: word-wrap;
+    }
+    CheckBox {
+        text: @tr("The stick may be deleted completely");
+        checked <=> Bios.format-agreed;
+    }
+    HorizontalLayout {
+        alignment: end;
+        spacing: 8px;
+        Button { text: @tr("Cancel"); clicked => { Bios.format-open = false; } }
+        Button {
+            primary: self.enabled;
+            enabled: Bios.format-agreed;
+            text: @tr("Delete and copy");
+            clicked => { Bios.format-and-copy(); }
+        }
+    }
+}
+
+export component BiosPage inherits Rectangle {
+    private property <string> tool: Bios.tool != "" ? Bios.tool : @tr("the update tool");
+    private property <bool> automatic: Bios.search == BiosSearch.newer || Bios.search == BiosSearch.current || Bios.search == BiosSearch.unknown;
+    private property <bool> missing: Overview.board-name != "" && (Bios.search == BiosSearch.manual || Bios.search == BiosSearch.not-listed || Bios.search == BiosSearch.refused);
+    private property <bool> busy: Bios.file == BiosFile.loading || Bios.copy == BiosCopy.running || Bios.copy == BiosCopy.formatting;
+    private property <bool> file-ok: Bios.file == BiosFile.ready || (Bios.file == BiosFile.unsure && Bios.compared);
+    private property <bool> stick-ready: Bios.stick >= 0 && Bios.fat32[Bios.stick];
+    private property <bool> copied: Bios.copy == BiosCopy.done;
+    init => { Bios.open(); }
+    Timer {
+        interval: 3s;
+        running: true;
+        triggered => { Bios.refresh(); }
+    }
+    ScrollView {
+        width: 100%;
+        height: 100%;
+        VerticalLayout {
+            padding: 28px;
+            spacing: 14px;
+            alignment: start;
+            Text { text: @tr("BIOS update"); color: Theme.text; font-size: 26px; font-weight: 700; }
+            Text { text: Overview.board-name; color: Theme.muted; font-size: 15px; wrap: word-wrap; }
+            Panel {
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    HorizontalLayout {
+                        spacing: 40px;
+                        Version { name: @tr("Installed"); value: Overview.bios-version; date: Overview.bios-date; }
+                        if root.automatic: Version {
+                            name: Bios.reported != "" ? @tr("In the BIOS list") : @tr("Newest at {}", Bios.vendor);
+                            value: Bios.latest;
+                            date: Bios.latest-date;
+                            tint: Bios.search == BiosSearch.newer ? Theme.accent : Theme.text;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        VerticalLayout {
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                if root.automatic && Bios.notes != "": Button {
+                                    text: @tr("Show changes");
+                                    clicked => { Bios.notes-open = true; }
+                                }
+                                if Bios.search == BiosSearch.offline || Bios.search == BiosSearch.refused: Button {
+                                    text: @tr("Try again");
+                                    clicked => { Bios.search-again(); }
+                                }
+                                Button {
+                                    primary: Bios.search != BiosSearch.idle && Bios.search != BiosSearch.running && !root.automatic && !root.file-ok;
+                                    text: @tr("Open vendor page");
+                                    clicked => { Bios.open-page(); }
+                                }
+                            }
+                        }
+                    }
+                    if Bios.search != BiosSearch.idle: Text {
+                        color: Bios.search == BiosSearch.newer || Bios.search == BiosSearch.running || Bios.search == BiosSearch.current ? Theme.text : Theme.warning;
+                        wrap: word-wrap;
+                        text: Bios.search == BiosSearch.running ? @tr("Asking {} for the newest version …", Bios.vendor)
+                            : Bios.search == BiosSearch.newer ? @tr("There is a newer BIOS for your mainboard.")
+                            : Bios.search == BiosSearch.current && Bios.reported != "" ? @tr("Your BIOS is as new as the entry in the list.")
+                            : Bios.search == BiosSearch.current ? @tr("Your BIOS is up to date. You do not have to do anything.")
+                            : Bios.search == BiosSearch.unknown ? @tr("Your version is not in the vendor's list. Compare the two before you update.")
+                            : Bios.search == BiosSearch.manual ? @tr("There is no automatic search for this vendor. Open the vendor page and download the BIOS there. The finished file is recognised by itself.")
+                            : Bios.search == BiosSearch.not-listed ? @tr("Your mainboard was not found automatically. Open the vendor page and download the BIOS there. The finished file is recognised by itself.")
+                            : Bios.search == BiosSearch.refused ? @tr("{} does not allow the automatic search. Open the vendor page and download the BIOS there. The finished file is recognised by itself.", Bios.vendor)
+                            : @tr("No connection to the vendor. Check your internet connection.");
+                    }
+                    if root.missing && !(Bios.can-report && root.file-ok): ReportBox { text: @tr("Your mainboard is not in the BIOS list yet. Report it, so that it can be added:"); }
+                    if root.automatic && Bios.reported != "": Text {
+                        text: @tr("From the shared list on GitHub, reported on {}. {} may already have a newer one, the vendor page shows it.", Bios.reported, Bios.vendor);
+                        color: Theme.muted;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            Panel {
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 18px;
+                    Step {
+                        number: "1";
+                        done: root.file-ok;
+                        title: root.automatic ? @tr("Download and check the file") : @tr("Choose and check the file");
+                        detail: @tr("Does it fit this mainboard? Is it complete?");
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+                            if root.automatic: Button {
+                                primary: !root.file-ok && Bios.search == BiosSearch.newer;
+                                enabled: !root.busy;
+                                text: @tr("Download {}", Bios.latest);
+                                clicked => { Bios.load(); }
+                            }
+                            Button {
+                                enabled: !root.busy;
+                                text: @tr("Choose own file");
+                                clicked => { Bios.choose(); }
+                            }
+                        }
+                        if Bios.waiting && !root.busy: Note { text: @tr("Waiting for the BIOS file in your download folder. If you saved it somewhere else, press Choose own file."); }
+                        if Bios.file == BiosFile.loading: Rectangle {
+                            height: 6px;
+                            border-radius: 3px;
+                            background: Theme.line;
+                            clip: true;
+                            Rectangle { x: 0; width: parent.width * Bios.progress; background: Theme.accent; }
+                        }
+                        if Bios.file == BiosFile.ready: Text {
+                            text: @tr("{} fits your mainboard.", Bios.file-name);
+                            color: Theme.accent;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                        if Bios.file == BiosFile.unsure: VerticalLayout {
+                            spacing: 8px;
+                            Note { text: @tr("The name of {} does not clearly say which mainboard it is for. Compare model and revision with the vendor page.", Bios.file-name); }
+                            CheckBox {
+                                text: @tr("I compared it, the file is for my mainboard");
+                                enabled: !root.busy;
+                                checked <=> Bios.compared;
+                            }
+                        }
+                        if Bios.checksum != "" && (Bios.file == BiosFile.ready || Bios.file == BiosFile.unsure): Text {
+                            text: @tr("Compare the checksum with the vendor page: {}", Bios.checksum);
+                            color: Theme.muted;
+                            font-size: 12px;
+                            wrap: char-wrap;
+                        }
+                        if Bios.can-report && root.file-ok: ReportBox { text: @tr("This version is not in the BIOS list yet. Help others with the same mainboard:"); }
+                        if Bios.file != BiosFile.none && Bios.file != BiosFile.loading && Bios.file != BiosFile.ready && Bios.file != BiosFile.unsure: Text {
+                            color: Theme.danger;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                            text: Bios.file == BiosFile.damaged ? @tr("The file is damaged or incomplete. Download it again.")
+                                : Bios.file == BiosFile.wrong-board ? @tr("This file is for a different mainboard. It will not be used.")
+                                : Bios.file == BiosFile.no-image ? @tr("No clear BIOS file was found in it.")
+                                : Bios.file == BiosFile.offline ? @tr("The download was interrupted. Check your internet connection.")
+                                : Bios.file == BiosFile.refused ? @tr("The vendor refused the download. Load the file on the vendor page and choose it here.")
+                                : @tr("The file could not be read or saved.");
+                        }
+                    }
+                    Line { }
+                    Step {
+                        number: "2";
+                        done: root.copied;
+                        title: @tr("Copy to a USB stick");
+                        detail: root.stick-ready || Bios.stick < 0 ? @tr("The stick needs the FAT32 format. Existing files stay.") : @tr("The stick needs the FAT32 format.");
+                        if Bios.sticks.length > 0: HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+                            ComboBox {
+                                width: 280px;
+                                enabled: !root.busy;
+                                model: Bios.sticks;
+                                current-index <=> Bios.stick;
+                                selected => { Bios.copy = BiosCopy.none; }
+                            }
+                            Button {
+                                primary: root.file-ok && !root.copied;
+                                enabled: root.file-ok && !root.busy && Bios.stick >= 0;
+                                text: Bios.copy == BiosCopy.formatting ? @tr("Formatting …")
+                                    : Bios.copy == BiosCopy.running ? @tr("Copying …")
+                                    : root.stick-ready || Bios.stick < 0 ? @tr("Copy")
+                                    : @tr("Format and copy");
+                                clicked => {
+                                    if root.stick-ready {
+                                        Bios.copy-file();
+                                    } else {
+                                        Bios.ask-format();
+                                    }
+                                }
+                            }
+                        }
+                        if Bios.sticks.length == 0: Note {
+                            text: @tr("No USB stick found. Plug one in.");
+                        }
+                        if Bios.sticks.length > 0 && Bios.stick >= 0 && !root.stick-ready && !root.busy: Note {
+                            text: @tr("This stick does not have FAT32. Formatting deletes everything on it.");
+                        }
+                        if root.copied: Text {
+                            text: @tr("Copied and compared: {}", Bios.file-name);
+                            color: Theme.accent;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                        if Bios.copy != BiosCopy.none && !root.busy && !root.copied: Text {
+                            color: Theme.danger;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                            text: Bios.copy == BiosCopy.changed ? @tr("The stick is no longer the same. Nothing was deleted. Please select it again.")
+                                : Bios.copy == BiosCopy.busy ? @tr("The stick is in use. Close all windows and files on it and try again.")
+                                : Bios.copy == BiosCopy.tools ? @tr("The programs for formatting are missing. Install the package dosfstools and try again.")
+                                : Bios.copy == BiosCopy.format-failed ? @tr("Formatting failed. Unplug the stick, plug it in again and retry.")
+                                : Bios.copy == BiosCopy.mount ? @tr("The stick could not be opened. Open it once in your file manager.")
+                                : Bios.copy == BiosCopy.full ? @tr("There is not enough space on the stick.")
+                                : Bios.copy == BiosCopy.exists ? @tr("There is already a different file called {} on the stick. Move it away first.", Bios.file-name)
+                                : @tr("Copying failed. Is the stick write-protected?");
+                        }
+                    }
+                    Line { }
+                    Step {
+                        number: "3";
+                        title: @tr("Restart and open {}", root.tool);
+                        detail: @tr("The PC starts directly into the BIOS. Click {} there and choose the file on the stick.", root.tool);
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                primary: self.enabled;
+                                enabled: root.copied && root.file-ok && Bios.understood && Bios.can-restart;
+                                text: @tr("Restart into the BIOS");
+                                clicked => { Bios.restart(); }
+                            }
+                        }
+                        if root.copied && Bios.can-restart && !Bios.understood: Note { text: @tr("Read the notes below first and tick the box."); }
+                        if !Bios.can-restart: Note { text: @tr("Your PC cannot start directly into the BIOS. Restart it yourself and press Del or F2 several times right away."); }
+                        if Bios.restart-failed: Text {
+                            text: @tr("The restart did not work. Restart the PC yourself and press Del or F2 several times right away.");
+                            color: Theme.danger;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                background: #1d1a14;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: #8a6a2c;
+                VerticalLayout {
+                    padding: 18px;
+                    spacing: 8px;
+                    Text { text: @tr("Before the restart"); color: Theme.warning; font-size: 15px; font-weight: 600; }
+                    Risk { text: @tr("Save open files. Never switch the PC off during the update, otherwise it may not start anymore."); }
+                    Risk { text: @tr("BIOS settings such as EXPO or XMP, boot order and fan curves may be reset. Note them or take photos."); }
+                    if Bios.secure-boot: Risk { text: @tr("Secure Boot is on. Own keys can be lost. Then Linux may only start again once you set them up again or switch Secure Boot off."); }
+                    if Bios.encrypted: Risk { text: @tr("Your drive is encrypted. Have the password ready. Automatic unlocking may stop working."); }
+                    if Bios.bitlocker: Risk { text: @tr("Windows with BitLocker was found. Have the recovery key ready."); }
+                    CheckBox {
+                        text: @tr("Understood, I will not switch the PC off during the update");
+                        enabled: root.copied;
+                        checked <=> Bios.understood;
+                    }
+                }
+            }
+        }
+    }
+}

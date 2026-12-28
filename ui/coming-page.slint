@@ -1,0 +1,13 @@
+import { Theme } from "types.slint";
+
+export component ComingPage inherits Rectangle {
+    in property <string> title;
+    in property <string> message;
+    VerticalLayout {
+        padding: 28px;
+        spacing: 14px;
+        alignment: start;
+        Text { text: root.title; color: Theme.text; font-size: 26px; font-weight: 700; }
+        Text { text: root.message; color: Theme.muted; font-size: 15px; wrap: word-wrap; }
+    }
+}

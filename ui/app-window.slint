@@ -1,0 +1,115 @@
+import { Palette, Button } from "std-widgets.slint";
+import { Theme, Names, Page, Overview, Access, FanType, TempType, FanRow, TempRow, GaugeData, BlockerRow, BlockerState, Problem, Fans, FanCard, GroupCard, MemberRow, CurvePoint, ProfileKind, SensorKind, SensorRow, ChipType, Driver, DriverPlan, DriverStep, DriverOutcome, Bios, BiosSearch, BiosFile, BiosReport, BiosCopy } from "types.slint";
+import { Sidebar } from "sidebar.slint";
+import { OverviewPage } from "overview-page.slint";
+import { FansPage } from "fans-page.slint";
+import { BiosPage, NotesDialog, FormatDialog } from "bios-page.slint";
+import { SettingsPage } from "settings-page.slint";
+import { StopDialog, PickerDialog, SensorDialog } from "dialogs.slint";
+import { DriverDialog } from "driver.slint";
+import { Tray } from "tray.slint";
+
+export { Tray }
+export { Overview, Names, Access, FanType, TempType, FanRow, TempRow, GaugeData, BlockerRow, BlockerState, Problem, Fans, FanCard, GroupCard, MemberRow, CurvePoint, ProfileKind, SensorKind, SensorRow, ChipType, Driver, DriverPlan, DriverStep, DriverOutcome, Bios, BiosSearch, BiosFile, BiosReport, BiosCopy }
+
+export component AppWindow inherits Window {
+    in property <string> app-version;
+    in property <string> blocker-name;
+    in property <[BlockerRow]> blocker-rows;
+    in property <[string]> picker-units;
+    in property <Problem> problem;
+    in property <string> problem-name;
+    in-out property <bool> stop-prompt-open;
+    in-out property <bool> picker-open;
+    in-out property <bool> tray-on;
+    private property <bool> sensor-dialog-open;
+    private property <Page> page: Page.overview;
+    private property <bool> stop-failed: root.problem == Problem.stop && root.problem-name == root.blocker-name;
+    callback confirm-stop(bool);
+    callback open-picker();
+    callback block-unit(string);
+    callback restart-blocker(string);
+    callback set-tray(bool);
+    title: "Dream Control Center";
+    icon: @image-url("../packaging/dream-control-center.svg");
+    background: Theme.background;
+    default-font-size: 14px;
+    preferred-width: 1240px;
+    preferred-height: 780px;
+    min-width: 1190px;
+    min-height: 690px;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+    VerticalLayout {
+        if root.blocker-name != "": Rectangle {
+            height: 44px;
+            background: Theme.danger-soft;
+            HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 12px;
+                spacing: 12px;
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.stop-failed
+                        ? root.blocker-name
+                        : @tr("{} controls the fans. Dream Control Center cannot take them over.", root.blocker-name);
+                    color: Theme.danger;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                if !root.stop-failed: Button {
+                    horizontal-stretch: 0;
+                    text: @tr("Fix");
+                    clicked => { root.stop-prompt-open = true; }
+                }
+            }
+        }
+        HorizontalLayout {
+            Sidebar { page <=> root.page; version: root.app-version; }
+            if root.page == Page.overview: OverviewPage { }
+            if root.page == Page.fans: FansPage {
+                blocker-name: root.blocker-name;
+                pick-own-sensor => {
+                    Fans.open-sensors();
+                    root.sensor-dialog-open = true;
+                }
+            }
+            if root.page == Page.bios: BiosPage { }
+            if root.page == Page.settings: SettingsPage {
+                rows: root.blocker-rows;
+                blocked: root.blocker-name != "";
+                tray-on <=> root.tray-on;
+                set-tray(on) => { root.set-tray(on); }
+                problem: root.problem;
+                problem-name: root.problem-name;
+                restart-blocker(unit) => { root.restart-blocker(unit); }
+                pick-program => { root.open-picker(); }
+            }
+        }
+    }
+    if root.stop-prompt-open: StopDialog {
+        name: root.blocker-name;
+        cancel => { root.stop-prompt-open = false; }
+        confirm(permanent) => {
+            root.stop-prompt-open = false;
+            root.confirm-stop(permanent);
+        }
+    }
+    if root.picker-open: PickerDialog {
+        units: root.picker-units;
+        cancel => { root.picker-open = false; }
+        confirm(unit) => {
+            root.picker-open = false;
+            root.block-unit(unit);
+        }
+    }
+    if root.sensor-dialog-open: SensorDialog {
+        cancel => { root.sensor-dialog-open = false; }
+        confirm => {
+            root.sensor-dialog-open = false;
+            Fans.use-sensors();
+        }
+    }
+    if Bios.notes-open: NotesDialog { }
+    if Bios.format-open: FormatDialog { }
+    if Driver.open: DriverDialog { blocked: root.blocker-name != ""; }
+}

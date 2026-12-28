@@ -1,0 +1,222 @@
+export enum Page { overview, fans, bios, settings }
+export enum Access { controllable, read-only, missing }
+export enum FanType { cpu, pump, system, other }
+export enum TempType { board, vrm, chipset, ssd }
+export enum BlockerState { running, stopped, disabled, unknown }
+export enum Problem { none, stop, start }
+export enum ProfileKind { quiet, normal, fast, own }
+export enum SensorKind { cpu, gpu, cpu-gpu, cpu-board, gpu-board, board, own }
+export enum ChipType { cpu, gpu, ssd, memory, board, other }
+
+export enum DriverPlan { nothing, search, install, commands, manual }
+export enum DriverStep { waiting, search, packages, build, install, load, test }
+export enum DriverOutcome { none, works, silent, useless, no-fans, ready, read-only, nothing-found, reboot, headers, unloaded, failed }
+
+export enum BiosSearch { idle, running, newer, current, unknown, manual, not-listed, refused, offline }
+export enum BiosFile { none, loading, ready, unsure, damaged, wrong-board, no-image, offline, refused, disk }
+export enum BiosReport { none, sending, sent, offline, too-many, refused }
+export enum BiosCopy { none, formatting, changed, busy, tools, format-failed, running, done, mount, full, exists, failed }
+
+export struct GaugeData { name: string, load: float, temp: float }
+export struct FanRow { kind: FanType, number: int, rpm: int }
+export struct FanCard { id: int, kind: FanType, number: int, rpm: int, controlled: bool, profile: ProfileKind, hidden: bool, group: int, group-name: string, group-number: int }
+export struct GroupCard { id: int, name: string, number: int, count: int, controlled: bool, profile: ProfileKind }
+export struct MemberRow { id: int, kind: FanType, number: int, on: bool }
+export struct SensorRow { key: string, kind: ChipType, chip: string, number: int, label: string, temp: float, chosen: bool }
+export struct CurvePoint { temp: float, percent: float }
+export struct TempRow { kind: TempType, number: int, celsius: float }
+export struct BlockerRow { name: string, state: BlockerState, unit: string, date: string }
+
+export global Theme {
+    out property <color> background: #0b1118;
+    out property <color> sidebar: #0e1620;
+    out property <color> panel: #121b26;
+    out property <color> line: #223040;
+    out property <color> text: #e6eef6;
+    out property <color> muted: #a9bac9;
+    out property <color> accent: #4cc9f0;
+    out property <color> selected: #17374a;
+    out property <color> warning: #f5b74a;
+    out property <color> danger: #ff8a8a;
+    out property <color> danger-soft: #3a1c22;
+}
+
+export global Overview {
+    in property <bool> ready;
+    in property <string> board-name;
+    in property <string> bios-version;
+    in property <string> bios-date;
+    in property <GaugeData> cpu;
+    in property <GaugeData> gpu;
+    in property <bool> has-gpu;
+    in property <float> memory-percent;
+    in property <float> memory-used;
+    in property <float> memory-total;
+    in property <float> disk-percent;
+    in property <[FanRow]> fans;
+    in property <int> silent-fans;
+    in property <[TempRow]> temps;
+    in property <Access> access;
+}
+
+export global Fans {
+    in property <bool> found;
+    in property <[FanCard]> cards;
+    in property <int> hidden-count;
+    in property <bool> show-hidden;
+    in property <[GroupCard]> groups;
+    in property <[MemberRow]> members;
+    in property <int> selected-fan;
+    in property <int> selected-group: -1;
+    in property <FanCard> current-fan;
+    in property <int> group-number;
+    in-out property <string> group-name;
+    in property <bool> controlled;
+    in property <ProfileKind> profile;
+    in property <SensorKind> sensor;
+    in property <[SensorRow]> sensors;
+    in property <bool> sensor-chosen;
+    in property <string> own-label;
+    in property <string> own-names;
+    in property <int> own-count;
+    in property <bool> has-gpu;
+    in property <bool> has-board;
+    in property <[CurvePoint]> points;
+    in-out property <int> revision;
+    in property <int> min-percent;
+    in-out property <bool> free-curves;
+    in property <float> temp: -1;
+    in property <SensorKind> temp-sensor;
+    in property <bool> active;
+    in property <bool> changed;
+    in property <bool> busy;
+    in property <bool> failed;
+    pure callback curve-line(int, float, float) -> string;
+    callback select-fan(int);
+    callback select-group(int);
+    callback add-group();
+    callback remove-group();
+    callback rename-group(string);
+    callback set-member(int, bool);
+    callback set-controlled(bool);
+    callback set-hidden(bool);
+    callback toggle-hidden();
+    callback pick-profile(ProfileKind);
+    callback pick-sensor(SensorKind);
+    callback open-sensors();
+    callback toggle-sensor(string);
+    callback use-sensors();
+    callback move-point(int, float, float);
+    callback add-point(float, float);
+    callback remove-point(int);
+    callback set-free-curves(bool);
+    callback apply();
+    callback reset();
+}
+
+export global Driver {
+    in property <DriverPlan> plan;
+    in property <string> distro;
+    in property <string> commands;
+    in property <bool> signed-only;
+    in property <bool> can-boost;
+    in-out property <bool> running;
+    in property <DriverStep> step;
+    in-out property <DriverOutcome> outcome;
+    in property <int> slow;
+    in property <int> fast;
+    in property <string> log;
+    in-out property <bool> open;
+    callback search();
+    callback install();
+    callback boost();
+    callback test();
+}
+
+export global Bios {
+    in property <string> vendor;
+    in property <string> tool;
+    in property <BiosSearch> search;
+    in property <string> latest;
+    in property <string> latest-date;
+    in property <string> notes;
+    in property <string> reported;
+    in property <bool> can-report;
+    in property <BiosReport> report;
+    in-out property <bool> auto-report;
+    in property <BiosFile> file;
+    in property <string> file-name;
+    in property <string> checksum;
+    in property <bool> waiting;
+    in property <float> progress;
+    in property <[string]> sticks;
+    in-out property <int> stick: -1;
+    in property <[bool]> fat32;
+    in property <string> format-name;
+    in property <bool> format-large;
+    in-out property <bool> format-agreed;
+    in-out property <bool> format-open;
+    in-out property <BiosCopy> copy;
+    in property <bool> secure-boot;
+    in property <bool> encrypted;
+    in property <bool> bitlocker;
+    in property <bool> can-restart;
+    in property <bool> restart-failed;
+    in-out property <bool> compared;
+    in-out property <bool> understood;
+    in-out property <bool> notes-open;
+    callback open();
+    callback search-again();
+    callback open-page();
+    callback send-report();
+    callback open-issue();
+    callback set-auto-report(bool);
+    callback load();
+    callback choose();
+    callback refresh();
+    callback copy-file();
+    callback ask-format();
+    callback format-and-copy();
+    callback restart();
+}
+
+export global Names {
+    public pure function fan(kind: FanType, number: int) -> string {
+        if kind == FanType.cpu { return number > 0 ? @tr("CPU fan {}", number) : @tr("CPU fan"); }
+        if kind == FanType.pump { return number > 0 ? @tr("Pump {}", number) : @tr("Pump"); }
+        if kind == FanType.system { return @tr("System {}", number); }
+        return @tr("Fan {}", number);
+    }
+    public pure function group(name: string, number: int) -> string {
+        return name == "" ? @tr("Group {}", number) : name;
+    }
+    public pure function sensor(kind: SensorKind) -> string {
+        if kind == SensorKind.cpu { return "CPU"; }
+        if kind == SensorKind.gpu { return "GPU"; }
+        if kind == SensorKind.cpu-gpu { return "CPU + GPU"; }
+        if kind == SensorKind.cpu-board { return "CPU + " + @tr("Mainboard"); }
+        if kind == SensorKind.gpu-board { return "GPU + " + @tr("Mainboard"); }
+        if kind == SensorKind.board { return @tr("Mainboard"); }
+        return @tr("Own sensor");
+    }
+    public pure function is-pair(kind: SensorKind) -> bool {
+        return kind == SensorKind.cpu-gpu || kind == SensorKind.cpu-board || kind == SensorKind.gpu-board;
+    }
+    pure function chip(row: SensorRow) -> string {
+        if row.kind == ChipType.cpu { return @tr("Processor"); }
+        if row.kind == ChipType.gpu { return @tr("Graphics card"); }
+        if row.kind == ChipType.ssd { return "SSD"; }
+        if row.kind == ChipType.memory { return @tr("Memory"); }
+        if row.kind == ChipType.board { return @tr("Mainboard"); }
+        return row.chip;
+    }
+    public pure function reading(row: SensorRow) -> string {
+        return root.chip(row) + (row.number > 0 ? " " + row.number : "") + " · " + row.label;
+    }
+    public pure function profile(kind: ProfileKind) -> string {
+        if kind == ProfileKind.quiet { return @tr("Quiet"); }
+        if kind == ProfileKind.normal { return @tr("Normal"); }
+        if kind == ProfileKind.fast { return @tr("Fast"); }
+        return @tr("Own");
+    }
+}

@@ -1,0 +1,567 @@
+import { Button, CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
+import { Theme, Fans, FanType, ProfileKind, SensorKind, Names } from "types.slint";
+import { Panel } from "parts.slint";
+import { Choice } from "dialogs.slint";
+import { DriverBanner } from "driver.slint";
+
+component SegmentButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    in property <color> active-color: Theme.accent;
+    in property <color> active-text: #06202b;
+    in property <length> side: 16px;
+    in property <bool> arrow;
+    callback clicked;
+    height: 34px;
+    border-radius: 7px;
+    background: root.active ? root.active-color : touch.has-hover ? Theme.selected : transparent;
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checked: root.active;
+    accessible-action-default => { root.clicked(); }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: root.side;
+        padding-right: root.side;
+        Text {
+            text: root.label;
+            color: root.active ? root.active-text : Theme.muted;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        if root.arrow: Rectangle {
+            width: 16px;
+            Path {
+                x: 6px;
+                width: 10px;
+                height: 6px;
+                viewbox-width: 10;
+                viewbox-height: 6;
+                commands: "M 1 1 L 5 5 L 9 1";
+                stroke: root.active ? root.active-text : Theme.muted;
+                stroke-width: 2px;
+            }
+        }
+    }
+}
+
+component Segment inherits Rectangle {
+    horizontal-stretch: 0;
+    background: Theme.background;
+    border-radius: 10px;
+    HorizontalLayout {
+        padding: 4px;
+        spacing: 4px;
+        @children
+    }
+}
+
+component ProfileButton inherits SegmentButton {
+    in property <ProfileKind> kind;
+    label: Names.profile(root.kind);
+    active: Fans.profile == root.kind;
+    clicked => { Fans.pick-profile(root.kind); }
+}
+
+component SensorButton inherits SegmentButton {
+    in property <SensorKind> kind;
+    label: Names.sensor(root.kind);
+    active: Fans.sensor == root.kind;
+    active-color: Theme.selected;
+    active-text: Theme.text;
+    side: 11px;
+    clicked => { if root.kind != SensorKind.own { Fans.pick-sensor(root.kind); } }
+}
+
+component PairChoice inherits Choice {
+    in property <SensorKind> kind;
+    label: Names.sensor(root.kind);
+    selected: Fans.sensor == root.kind;
+    clicked => { Fans.pick-sensor(root.kind); }
+}
+
+component PairButton inherits SegmentButton {
+    label: self.active ? Names.sensor(Fans.sensor) : @tr("Both");
+    active: Names.is-pair(Fans.sensor);
+    active-color: Theme.selected;
+    active-text: Theme.text;
+    side: 11px;
+    arrow: true;
+    clicked => { menu.show(); }
+    menu := PopupWindow {
+        x: 0;
+        y: root.height + 6px;
+        width: 210px;
+        Rectangle {
+            background: Theme.panel;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Theme.line;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 6px;
+                if Fans.has-gpu: PairChoice { kind: SensorKind.cpu-gpu; }
+                if Fans.has-board: PairChoice { kind: SensorKind.cpu-board; }
+                if Fans.has-gpu && Fans.has-board: PairChoice { kind: SensorKind.gpu-board; }
+            }
+        }
+    }
+}
+
+component LockIcon inherits Rectangle {
+    width: 14px;
+    height: 16px;
+    Rectangle {
+        x: 3px;
+        y: 0;
+        width: 8px;
+        height: 12px;
+        border-width: 2px;
+        border-radius: 4px;
+        border-color: Theme.muted;
+    }
+    Rectangle {
+        y: 7px;
+        width: 14px;
+        height: 9px;
+        border-radius: 2px;
+        background: Theme.muted;
+    }
+}
+
+component Card inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <string> value;
+    in property <bool> active;
+    in property <bool> locked;
+    callback clicked;
+    height: 62px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: root.active ? Theme.accent : Theme.line;
+    background: root.active ? Theme.selected : touch.has-hover ? Theme.line : Theme.panel;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-action-default => { root.clicked(); }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 8px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 4px;
+            Text { text: root.title; color: root.locked ? Theme.muted : Theme.text; font-size: 15px; font-weight: 600; overflow: elide; }
+            Text { text: root.detail; color: Theme.muted; font-size: 12px; overflow: elide; }
+        }
+        Text { text: root.value; color: root.locked ? Theme.muted : Theme.text; font-size: 14px; vertical-alignment: center; }
+        if root.locked: VerticalLayout {
+            alignment: center;
+            LockIcon { }
+        }
+    }
+}
+
+component Members inherits Rectangle {
+    private property <int> columns: 4;
+    private property <length> row-height: 32px;
+    height: ceil(Fans.members.length / root.columns) * root.row-height;
+    for member[index] in Fans.members: CheckBox {
+        x: mod(index, root.columns) * root.width / root.columns;
+        y: floor(index / root.columns) * root.row-height;
+        width: root.width / root.columns - 8px;
+        height: root.row-height;
+        text: Names.fan(member.kind, member.number);
+        checked: member.on;
+        toggled => { Fans.set-member(member.id, self.checked); }
+    }
+}
+
+component Chart inherits Rectangle {
+    in property <bool> enabled;
+    in property <bool> editable;
+    private property <color> line-color: root.enabled ? Theme.accent : Theme.muted;
+    private property <float> w: area.width / 1px;
+    private property <float> h: area.height / 1px;
+    private property <string> line: Fans.curve-line(Fans.revision, root.w, root.h);
+    pure function temp-at(x: length) -> float { return x / area.width * 100; }
+    pure function percent-at(y: length) -> float { return (1 - y / area.height) * 100; }
+
+    Path {
+        x: area.x;
+        y: area.y;
+        width: area.width;
+        height: area.height;
+        commands: root.line == "" ? "" : root.line + " L " + root.w + " " + root.h + " L 0 " + root.h + " Z";
+        viewbox-width: root.w;
+        viewbox-height: root.h;
+        fill: root.line-color.mix(Theme.panel, 10%);
+        stroke-width: 0px;
+    }
+    for step in [0, 25, 50, 75, 100]: Rectangle {
+        x: area.x;
+        y: area.y + area.height * (1 - step / 100);
+        width: area.width;
+        height: 1px;
+        background: Theme.line;
+        Text {
+            x: -self.width - 8px;
+            y: -self.height / 2;
+            text: step + " %";
+            color: Theme.muted;
+            font-size: 12px;
+        }
+    }
+    for step in [20, 40, 60, 80, 100]: Rectangle {
+        x: area.x + area.width * step / 100;
+        y: area.y;
+        width: 1px;
+        height: area.height;
+        background: Theme.line;
+        Text {
+            x: step == 100 ? -self.width + 4px : -self.width / 2;
+            y: parent.height + 8px;
+            text: step + " °C";
+            color: Theme.muted;
+            font-size: 12px;
+        }
+    }
+    area := Rectangle {
+        x: 50px;
+        y: 12px;
+        width: root.width - 66px;
+        height: root.height - 44px;
+        Path {
+            width: 100%;
+            height: 100%;
+            commands: root.line;
+            viewbox-width: root.w;
+            viewbox-height: root.h;
+            stroke: root.line-color;
+            stroke-width: 3px;
+        }
+        TouchArea {
+            enabled: root.editable;
+            pointer-event(event) => {
+                if event.button == PointerEventButton.right && event.kind == PointerEventKind.up {
+                    Fans.add-point(root.temp-at(self.mouse-x), root.percent-at(self.mouse-y));
+                }
+            }
+        }
+        if Fans.temp >= 0: Rectangle {
+            x: parent.width * min(Fans.temp, 100) / 100;
+            width: 2px;
+            background: Theme.warning;
+            Text {
+                x: Fans.temp > 75 ? -self.width - 8px : 10px;
+                y: parent.height - self.height - 8px;
+                text: (Fans.temp-sensor == SensorKind.own ? Fans.own-label : Names.sensor(Fans.temp-sensor)) + " " + round(Fans.temp) + " °C";
+                color: Theme.warning;
+                font-size: 13px;
+                font-weight: 600;
+            }
+        }
+        for point[index] in Fans.points: Rectangle {
+            x: parent.width * point.temp / 100 - self.width / 2;
+            y: parent.height * (1 - point.percent / 100) - self.height / 2;
+            width: 32px;
+            height: 32px;
+            Rectangle {
+                width: root.editable ? 18px : 10px;
+                height: self.width;
+                border-radius: self.width / 2;
+                border-width: 3px;
+                border-color: root.line-color;
+                background: drag.pressed ? Theme.accent : Theme.background;
+            }
+            if drag.pressed: Text {
+                y: point.percent > 85 ? 34px : -18px;
+                x: min(max((parent.width - self.width) / 2, -parent.x), area.width - parent.x - self.width);
+                text: round(point.temp) + " °C · " + round(point.percent) + " %";
+                color: Theme.text;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            drag := TouchArea {
+                enabled: root.editable;
+                mouse-cursor: root.editable ? grab : default;
+                moved => {
+                    if self.pressed {
+                        Fans.move-point(index, root.temp-at(parent.x + self.mouse-x), root.percent-at(parent.y + self.mouse-y));
+                    }
+                }
+                pointer-event(event) => {
+                    if event.button == PointerEventButton.right && event.kind == PointerEventKind.up {
+                        Fans.remove-point(index);
+                    }
+                }
+            }
+        }
+    }
+}
+
+component UnusedRow inherits HorizontalLayout {
+    spacing: 14px;
+    Text {
+        horizontal-stretch: 1;
+        text: Fans.current-fan.hidden ? @tr("This connector is hidden.") : @tr("No signal. Probably nothing is connected here.");
+        color: Theme.muted;
+        font-size: 13px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    Button {
+        text: Fans.current-fan.hidden ? @tr("Show again") : @tr("Hide");
+        clicked => { Fans.set-hidden(!Fans.current-fan.hidden); }
+    }
+}
+
+export component FansPage inherits Rectangle {
+    in property <string> blocker-name;
+    callback pick-own-sensor();
+    private property <bool> is-group: Fans.selected-group >= 0;
+    private property <bool> needs-processor: !root.is-group && (Fans.current-fan.kind == FanType.cpu || Fans.current-fan.kind == FanType.pump);
+    private property <bool> in-group: !root.is-group && Fans.current-fan.group >= 0;
+    private property <string> group-title: Names.group(Fans.current-fan.group-name, Fans.current-fan.group-number);
+    private property <string> own-hint: Fans.sensor != SensorKind.own ? ""
+        : Fans.own-count == 0 ? @tr("The chosen sensor is missing right now, so the processor counts.")
+        : Fans.own-count == 1 ? @tr("Sensor: {}.", Fans.own-names)
+        : @tr("The hottest counts: {}.", Fans.own-names);
+    private property <string> board-hint: Fans.sensor == SensorKind.board || Fans.sensor == SensorKind.cpu-board || Fans.sensor == SensorKind.gpu-board
+        ? @tr("Mainboard is the hottest of system, voltage regulators and chipset.") : "";
+    private property <string> pair-hint: Names.is-pair(Fans.sensor) ? @tr("The hotter of both counts.") : "";
+    private property <string> processor-hint: root.needs-processor && Fans.sensor != SensorKind.cpu
+        ? @tr("This fan always watches the processor too. The hotter value counts.") : "";
+    private property <string> first-hint: root.own-hint != "" ? root.own-hint : root.pair-hint != "" && root.processor-hint == "" ? root.pair-hint : root.board-hint;
+    private property <string> second-hint: root.processor-hint != "" ? root.processor-hint : root.pair-hint != "" ? root.board-hint : "";
+    private property <string> sensor-hint: root.first-hint + (root.first-hint != "" && root.second-hint != "" ? " " : "") + root.second-hint;
+
+    if !Fans.found: VerticalLayout {
+        padding: 28px;
+        spacing: 14px;
+        alignment: start;
+        Text { text: @tr("Fans"); color: Theme.text; font-size: 26px; font-weight: 700; }
+        DriverBanner { }
+    }
+
+    if Fans.found: VerticalLayout {
+        padding: 28px;
+        spacing: 20px;
+        VerticalLayout {
+            vertical-stretch: 0;
+            spacing: 4px;
+            Text { text: @tr("Fans"); color: Theme.text; font-size: 26px; font-weight: 700; }
+            Text {
+                text: Fans.busy ? @tr("One moment …")
+                    : Fans.failed ? @tr("That did not work. Please try again.")
+                    : root.blocker-name != "" ? @tr("{} controls the fans. Press Fix at the top first.", root.blocker-name)
+                    : !Fans.active ? @tr("The BIOS controls all fans right now.")
+                    : Fans.changed ? @tr("Changes are not applied yet.")
+                    : @tr("Your settings are active, even without this window.");
+                color: Fans.failed && !Fans.busy ? Theme.danger : Theme.muted;
+                font-size: 13px;
+                wrap: word-wrap;
+            }
+        }
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 20px;
+            ScrollView {
+                width: 270px;
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 10px;
+                    padding-right: 12px;
+                    Text { text: @tr("Groups"); color: Theme.muted; font-size: 13px; font-weight: 600; }
+                    for group in Fans.groups: Card {
+                        title: Names.group(group.name, group.number);
+                        detail: group.controlled ? Names.profile(group.profile) : @tr("BIOS controls it");
+                        value: group.count == 1 ? @tr("1 fan") : @tr("{} fans", group.count);
+                        active: Fans.selected-group == group.id;
+                        clicked => { Fans.select-group(group.id); }
+                    }
+                    Button {
+                        text: @tr("New group");
+                        clicked => { Fans.add-group(); }
+                    }
+                    if Fans.cards.length > 0: Text { text: @tr("All fans"); color: Theme.muted; font-size: 13px; font-weight: 600; }
+                    for fan in Fans.cards: Card {
+                        title: Names.fan(fan.kind, fan.number);
+                        locked: fan.group >= 0;
+                        detail: fan.hidden ? @tr("Hidden") : fan.group >= 0 ? Names.group(fan.group-name, fan.group-number) : fan.controlled ? Names.profile(fan.profile) : fan.rpm == 0 ? @tr("No signal") : @tr("BIOS controls it");
+                        value: fan.rpm == 0 ? "–" : @tr("{} RPM", fan.rpm);
+                        active: Fans.selected-fan == fan.id;
+                        clicked => { Fans.select-fan(fan.id); }
+                    }
+                    if Fans.hidden-count > 0: Button {
+                        text: Fans.show-hidden ? @tr("Close hidden") : @tr("Show hidden ({})", Fans.hidden-count);
+                        clicked => { Fans.toggle-hidden(); }
+                    }
+                }
+            }
+            if root.in-group: Panel {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    alignment: start;
+                    Text {
+                        text: Names.fan(Fans.current-fan.kind, Fans.current-fan.number);
+                        color: Theme.text;
+                        font-size: 18px;
+                        font-weight: 600;
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        alignment: start;
+                        VerticalLayout {
+                            alignment: center;
+                            LockIcon { }
+                        }
+                        Text {
+                            text: @tr("Controlled by the group “{}”.", root.group-title);
+                            color: Theme.muted;
+                            font-size: 15px;
+                            vertical-alignment: center;
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        Button {
+                            text: @tr("Go to “{}”", root.group-title);
+                            clicked => { Fans.select-group(Fans.current-fan.group); }
+                        }
+                    }
+                    if Fans.current-fan.rpm == 0: UnusedRow { }
+                }
+            }
+            if !root.in-group: Panel {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    HorizontalLayout {
+                        vertical-stretch: 0;
+                        spacing: 14px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            if !root.is-group: Text {
+                                text: Names.fan(Fans.current-fan.kind, Fans.current-fan.number);
+                                color: Theme.text;
+                                font-size: 18px;
+                                font-weight: 600;
+                                overflow: elide;
+                            }
+                            if root.is-group: LineEdit {
+                                min-width: 100px;
+                                text <=> Fans.group-name;
+                                placeholder-text: Names.group("", Fans.group-number);
+                                edited(name) => { Fans.rename-group(name); }
+                            }
+                        }
+                        Segment {
+                            ProfileButton { kind: ProfileKind.quiet; }
+                            ProfileButton { kind: ProfileKind.normal; }
+                            ProfileButton { kind: ProfileKind.fast; }
+                            ProfileButton { kind: ProfileKind.own; }
+                        }
+                    }
+                    if root.is-group: VerticalLayout {
+                        vertical-stretch: 0;
+                        spacing: 6px;
+                        HorizontalLayout {
+                            Text {
+                                horizontal-stretch: 1;
+                                text: @tr("Fans in this group");
+                                color: Theme.muted;
+                                font-size: 13px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                            Button {
+                                enabled: !Fans.busy;
+                                text: @tr("Delete group");
+                                clicked => { Fans.remove-group(); }
+                            }
+                        }
+                        Members { }
+                    }
+                    if !root.is-group && Fans.current-fan.rpm == 0: UnusedRow { vertical-stretch: 0; }
+                    if Fans.sensors.length > 0: HorizontalLayout {
+                        vertical-stretch: 0;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: @tr("Temperature from");
+                            color: Theme.muted;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                        Segment {
+                            SensorButton { kind: SensorKind.cpu; }
+                            if Fans.has-gpu: SensorButton { kind: SensorKind.gpu; }
+                            if Fans.has-gpu || Fans.has-board: PairButton { }
+                            if Fans.has-board: SensorButton { kind: SensorKind.board; }
+                            SensorButton { kind: SensorKind.own; clicked => { root.pick-own-sensor(); } }
+                        }
+                    }
+                    Chart {
+                        vertical-stretch: 1;
+                        min-height: 130px;
+                        enabled: Fans.controlled;
+                        editable: Fans.controlled && Fans.profile == ProfileKind.own;
+                    }
+                    Text {
+                        vertical-stretch: 0;
+                        text: !Fans.controlled ? (root.is-group ? @tr("The BIOS controls the fans in this group.") : @tr("The BIOS controls this fan."))
+                            : Fans.profile == ProfileKind.own
+                                ? @tr("Drag points to move them. Right-click adds a point, right-click on a point removes it. At least {} %, always full speed from 95 °C.", Fans.min-percent)
+                                : @tr("Choose “Own” to change the curve. From 95 °C the fan always runs at full speed.");
+                        color: Theme.muted;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                    if Fans.controlled && root.sensor-hint != "": Text {
+                        vertical-stretch: 0;
+                        text: root.sensor-hint;
+                        color: Theme.muted;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        vertical-stretch: 0;
+                        spacing: 8px;
+                        Button {
+                            enabled: !Fans.busy;
+                            text: root.is-group
+                                ? (Fans.controlled ? @tr("Leave this group to the BIOS") : @tr("Control this group"))
+                                : (Fans.controlled ? @tr("Leave this fan to the BIOS") : @tr("Control this fan"));
+                            clicked => { Fans.set-controlled(!Fans.controlled); }
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button {
+                            enabled: Fans.active && !Fans.busy;
+                            text: @tr("Reset everything");
+                            clicked => { Fans.reset(); }
+                        }
+                        Button {
+                            primary: true;
+                            enabled: Fans.changed && !Fans.busy && root.blocker-name == "";
+                            text: @tr("Apply");
+                            clicked => { Fans.apply(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

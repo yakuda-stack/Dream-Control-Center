@@ -1,0 +1,54 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+- Mainboard and BIOS detection
+- Overview page with load, temperatures and fans
+- `--report` for bug reports
+- English and German
+- Fan curves via a background service (`--fan-daemon`), with fallback to BIOS control on stop, crash or missing sensor (`--fan-restore`)
+- Warning banner when another program (CoolerControl) controls the fans, with a "Fix" button that stops it after confirmation and hands the fans back to BIOS control
+- Settings page "Blocked programs" that lists stopped or fan-controlling programs and can start them again
+- Settings button in the sidebar (gear icon)
+- Stop dialog asks whether to stop CoolerControl until the next restart or disable it permanently
+- Permanently disabled programs stay listed in "Blocked programs" with a "Release" button to enable them again
+- Unknown fan-controlling program can be named from a list of running services; Dream Control Center then stops it and keeps it in "Blocked programs"
+- Program picker needs a selection and a confirmation, and hides services the system depends on (login, network, D-Bus)
+- "Blocked programs" shows the date and a message if stopping or starting failed; cancelling the password prompt is not an error
+- Handing fans back to the BIOS no longer touches the graphics card and uses the right mode for other Nuvoton chips
+- Fan service takes over the fans only after the processor temperature was read
+- Fans page: profiles Quiet, Normal, Fast and Own, curves can be dragged, each fan can be left to the BIOS
+- "Apply" sets up the fan service with one password prompt; "Reset everything" removes it and hands all fans back to the BIOS
+- Fan service: full speed from 95 °C, at least 60 % for pumps, smoothed temperature, takes control again after standby
+- Each fan has its own profile now; before, a profile changed all fans at once
+- Fan groups with a name: all fans in a group share one curve
+- Right-click in a curve adds a point, right-click on a point removes it (2 to 12 points)
+- Setting "Allow free curves": fans may get slower again at higher temperatures
+- Temperature source for each fan or group: processor, graphics card, the hotter of both, or mainboard
+- Processor fan and pump always watch the processor too; if a source is missing, the processor counts; full speed from 95 °C also for the graphics card
+- Own sensor: pick any temperature sensor of the PC for a fan or group, for example the SSD or the voltage regulators
+- System tray icon with "Open", "Reset everything" and "Quit"; closing the window keeps the app in the tray (can be turned off in the settings, desktops without a tray close normally)
+- Starting the app a second time opens the window that is already running
+- Fans in a group stay in the fan list with a lock symbol, a click shows the group and a button to go there
+- Own sensor: several sensors can be chosen, the hottest one counts
+- "Both" is now called "CPU + GPU"
+- "Both" is a menu now: CPU + GPU, CPU + mainboard or GPU + mainboard
+- Mainboard as temperature source means the hottest of system, voltage regulators and chipset (before: system only)
+- Unused fan connectors can be hidden; a hidden one comes back by itself when a fan is connected
+- Driver help: if fans can only be read, the app explains why and sets up the nct6687d driver on Arch-based systems; other systems get the matching commands
+- Search for the fan chip if no fans are found
+- Fan test: checks by the speed whether the fans really react; on newer MSI boards the extra driver setting is offered if they do not
+- Signed drivers are only mentioned if the kernel really requires them, Secure Boot alone is not enough
+- Fixed: "Unknown program" appeared for a moment during the fan test
+- BIOS page: shows the installed and the newest version with the changes, downloads the file from MSI or ASUS and checks model and checksum (SHA-256)
+- Other vendors: opens the vendor page, the chosen file (also inside a ZIP) is checked by its name; files for a different mainboard are refused
+- Copies the BIOS file to a FAT32 USB stick and compares it afterwards; never formats and never replaces other files
+- Restart directly into the BIOS, with notes about Secure Boot, encryption, BitLocker and settings that may be reset
+- BIOS page: if the vendor blocks the automatic search (MSI does that at times), download the file in the browser; it is recognised in the download folder, checked, and its checksum is shown for comparing
+- Shared BIOS list (`bios-list.json`): direct download also for boards whose vendor blocks the automatic search; "Report for others" opens a prepared GitHub issue
+- BIOS list: 15 more MSI boards (AM4, AM5 and Intel); `cargo test every_download -- --ignored --nocapture` checks all entries against the real files
+- BIOS reports without a GitHub account: missing boards and new versions go to the project Discord, by button or automatically (off by default, also in the settings)
+- USB stick without FAT32: "Format and copy" formats it after a confirmation; only USB drives without system files, checked again right before deleting
+- BIOS list: 18 more MSI boards for AM4 and AM5, now 34
+- Fixed: USB sticks with partitions were not recognised as FAT32, so formatting ended with an error and the BIOS file was not copied
+- `packaging/desktop-entry.sh`: menu entry and window icon under Wayland for builds from source

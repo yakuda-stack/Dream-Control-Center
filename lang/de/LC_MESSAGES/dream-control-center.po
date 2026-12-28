@@ -1,0 +1,737 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Fans"
+msgstr "Lüfter"
+
+msgid "BIOS update"
+msgstr "BIOS-Update"
+
+msgid "CPU fan"
+msgstr "CPU-Lüfter"
+
+msgid "CPU fan {}"
+msgstr "CPU-Lüfter {}"
+
+msgid "Pump"
+msgstr "Pumpe"
+
+msgid "Pump {}"
+msgstr "Pumpe {}"
+
+msgid "System {}"
+msgstr "System {}"
+
+msgid "Fan {}"
+msgstr "Lüfter {}"
+
+msgid "Mainboard temperature"
+msgstr "Mainboard-Temperatur"
+
+msgid "Voltage regulator temperature"
+msgstr "Temperatur der Spannungswandler"
+
+msgid "Chipset temperature"
+msgstr "Chipsatz-Temperatur"
+
+msgid "SSD temperature"
+msgstr "SSD-Temperatur"
+
+msgid "SSD {} temperature"
+msgstr "SSD {}: Temperatur"
+
+msgid "Reading sensors …"
+msgstr "Sensoren werden gelesen …"
+
+msgid "Processor"
+msgstr "Prozessor"
+
+msgid "Graphics card"
+msgstr "Grafikkarte"
+
+msgid "Memory"
+msgstr "Arbeitsspeicher"
+
+msgid "of {} GiB in use"
+msgstr "von {} GiB belegt"
+
+msgid "{} RPM"
+msgstr "{} U/min"
+
+msgid "Connectors without a signal"
+msgstr "Anschlüsse ohne Signal"
+
+msgid "Mainboard and system"
+msgstr "Mainboard und System"
+
+msgid "System drive in use"
+msgstr "Systemlaufwerk belegt"
+
+msgid "BIOS version"
+msgstr "BIOS-Version"
+
+msgid "BIOS date"
+msgstr "BIOS-Datum"
+
+msgid "{} controls the fans. Dream Control Center cannot take them over."
+msgstr "{} steuert die Lüfter. Dream Control Center kann sie nicht übernehmen."
+
+msgid "Fix"
+msgstr "Beheben"
+
+msgid "Stop {}?"
+msgstr "{} stoppen?"
+
+msgid "{} blocks the fans. Should I stop it? The system asks for your password."
+msgstr "{} blockiert die Lüfter. Soll ich es stoppen? Das System fragt dafür nach deinem Passwort."
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Yes, stop"
+msgstr "Ja, stoppen"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Blocked programs"
+msgstr "Blockierte Programme"
+
+msgid "These programs control the fans or were stopped by Dream Control Center."
+msgstr "Diese Programme steuern die Lüfter oder wurden von Dream Control Center gestoppt."
+
+msgid "No blocked programs."
+msgstr "Keine blockierten Programme."
+
+msgid "Unknown program"
+msgstr "Unbekanntes Programm"
+
+msgid "Controls the fans right now"
+msgstr "Steuert gerade die Lüfter"
+
+msgid "Stopped by Dream Control Center"
+msgstr "Von Dream Control Center gestoppt"
+
+msgid "Not recognized, the fans are in manual mode"
+msgstr "Nicht erkannt, die Lüfter stehen auf manuell"
+
+msgid "Start again"
+msgstr "Wieder starten"
+
+msgid "Disabled permanently by Dream Control Center"
+msgstr "Von Dream Control Center dauerhaft deaktiviert"
+
+msgid "Release"
+msgstr "Freigeben"
+
+msgid "Only until the next restart"
+msgstr "Nur bis zum nächsten Neustart"
+
+msgid "Disable permanently"
+msgstr "Dauerhaft deaktivieren"
+
+msgid "Select program"
+msgstr "Programm auswählen"
+
+msgid "Which program controls the fans?"
+msgstr "Welches Programm steuert die Lüfter?"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Only choose a service you know. Dream Control Center stops it and keeps it in the list. The system asks for your password."
+msgstr "Wähle nur einen Dienst, den du kennst. Dream Control Center stoppt ihn und behält ihn in der Liste. Das System fragt nach deinem Passwort."
+
+msgid "Block and add"
+msgstr "Blockieren und hinzufügen"
+
+msgid "{} could not be stopped or disabled."
+msgstr "{} konnte nicht gestoppt oder deaktiviert werden."
+
+msgid "{} could not be started."
+msgstr "{} konnte nicht gestartet werden."
+
+msgid "Stopped by Dream Control Center on {}"
+msgstr "Von Dream Control Center gestoppt am {}"
+
+msgid "Disabled permanently by Dream Control Center on {}"
+msgstr "Von Dream Control Center dauerhaft deaktiviert am {}"
+
+msgid "No signal"
+msgstr "Kein Signal"
+
+msgid "BIOS controls it"
+msgstr "BIOS steuert"
+
+msgid "One moment …"
+msgstr "Einen Moment …"
+
+msgid "That did not work. Please try again."
+msgstr "Das hat nicht geklappt. Bitte versuche es noch einmal."
+
+msgid "{} controls the fans. Press Fix at the top first."
+msgstr "{} steuert die Lüfter. Drücke zuerst oben auf Beheben."
+
+msgid "The BIOS controls all fans right now."
+msgstr "Das BIOS steuert gerade alle Lüfter."
+
+msgid "Changes are not applied yet."
+msgstr "Änderungen sind noch nicht übernommen."
+
+msgid "Your settings are active, even without this window."
+msgstr "Deine Einstellungen sind aktiv, auch ohne dieses Fenster."
+
+msgid "Quiet"
+msgstr "Leise"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Fast"
+msgstr "Schnell"
+
+msgid "Own"
+msgstr "Eigene"
+
+msgid "The BIOS controls this fan."
+msgstr "Das BIOS steuert diesen Lüfter."
+
+msgid "Choose “Own” to change the curve. From 95 °C the fan always runs at full speed."
+msgstr "Wähle „Eigene“, um die Kurve zu ändern. Ab 95 °C läuft der Lüfter immer voll."
+
+msgid "Leave this fan to the BIOS"
+msgstr "Diesen Lüfter dem BIOS überlassen"
+
+msgid "Control this fan"
+msgstr "Diesen Lüfter steuern"
+
+msgid "Reset everything"
+msgstr "Alles zurücksetzen"
+
+msgid "Apply"
+msgstr "Übernehmen"
+
+msgid "Groups"
+msgstr "Gruppen"
+
+msgid "Group {}"
+msgstr "Gruppe {}"
+
+msgid "1 fan"
+msgstr "1 Lüfter"
+
+msgid "{} fans"
+msgstr "{} Lüfter"
+
+msgid "New group"
+msgstr "Neue Gruppe"
+
+msgid "All fans"
+msgstr "Alle Lüfter"
+
+msgid "Fans in this group"
+msgstr "Lüfter in dieser Gruppe"
+
+msgid "Delete group"
+msgstr "Gruppe löschen"
+
+msgid "The BIOS controls the fans in this group."
+msgstr "Das BIOS steuert die Lüfter in dieser Gruppe."
+
+msgid "Leave this group to the BIOS"
+msgstr "Gruppe dem BIOS überlassen"
+
+msgid "Control this group"
+msgstr "Gruppe steuern"
+
+msgid "Drag points to move them. Right-click adds a point, right-click on a point removes it. At least {} %, always full speed from 95 °C."
+msgstr "Punkte ziehen zum Ändern. Rechtsklick fügt einen Punkt hinzu, Rechtsklick auf einen Punkt löscht ihn. Mindestens {} %, ab 95 °C immer voll."
+
+msgid "Allow free curves"
+msgstr "Freie Kurven erlauben"
+
+msgid "Fans may then get slower again when it gets hotter, for example 100 % at 40 °C and 80 % at 60 °C."
+msgstr "Lüfter dürfen dann bei mehr Hitze auch wieder langsamer werden, zum Beispiel 100 % bei 40 °C und 80 % bei 60 °C."
+
+msgid "Mainboard"
+msgstr "Mainboard"
+
+msgid "Temperature from"
+msgstr "Temperatur von"
+
+msgid "This fan always watches the processor too. The hotter value counts."
+msgstr "Dieser Lüfter achtet immer auch auf den Prozessor. Der wärmere Wert zählt."
+
+msgid "Open"
+msgstr "Öffnen"
+
+msgid "Quit"
+msgstr "Beenden"
+
+msgid "Own sensor"
+msgstr "Eigener"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Sensor: {}."
+msgstr "Sensor: {}."
+
+msgid "The chosen sensor is missing right now, so the processor counts."
+msgstr "Der gewählte Sensor fehlt gerade, deshalb zählt der Prozessor."
+
+msgid "Keep running in the tray"
+msgstr "Im Tray weiterlaufen"
+
+msgid "Closing the window keeps a symbol in the taskbar. Your fan settings stay active either way."
+msgstr "Beim Schließen bleibt ein Symbol in der Taskleiste. Deine Lüfter-Einstellungen gelten so oder so weiter."
+
+msgid "Which sensors should count?"
+msgstr "Welche Sensoren sollen zählen?"
+
+msgid "You can choose several. The hottest one counts."
+msgstr "Du kannst mehrere auswählen. Der wärmste zählt."
+
+msgid "Use selection"
+msgstr "Auswahl benutzen"
+
+msgid "The hottest counts: {}."
+msgstr "Der wärmste zählt: {}."
+
+msgid "Controlled by the group “{}”."
+msgstr "Wird durch die Gruppe „{}“ gesteuert."
+
+msgid "Go to “{}”"
+msgstr "Zu „{}“ wechseln"
+
+msgid "Both"
+msgstr "Beide"
+
+msgid "The hotter of both counts."
+msgstr "Der wärmere von beiden zählt."
+
+msgid "Mainboard is the hottest of system, voltage regulators and chipset."
+msgstr "Mainboard heißt: der wärmste Wert von System, Spannungswandlern und Chipsatz."
+
+msgid "This connector is hidden."
+msgstr "Dieser Anschluss ist ausgeblendet."
+
+msgid "No signal. Probably nothing is connected here."
+msgstr "Kein Signal. Hier ist wahrscheinlich nichts angeschlossen."
+
+msgid "Show again"
+msgstr "Wieder einblenden"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+msgid "Close hidden"
+msgstr "Ausgeblendete zuklappen"
+
+msgid "Show hidden ({})"
+msgstr "Ausgeblendete zeigen ({})"
+
+msgid "Your fans cannot be controlled yet"
+msgstr "Deine Lüfter lassen sich noch nicht steuern"
+
+msgid "Your fans can only be read so far"
+msgstr "Deine Lüfter lassen sich bisher nur auslesen"
+
+msgid "Often only the right driver has to be loaded. Linux already brings many of them."
+msgstr "Oft muss nur der richtige Treiber geladen werden. Linux bringt viele schon mit."
+
+msgid "There is no automatic way for this mainboard yet. This page may help: {}"
+msgstr "Für dieses Mainboard gibt es noch keinen automatischen Weg. Diese Seite hilft vielleicht: {}"
+
+msgid "Your mainboard needs a different driver that can also control the fans."
+msgstr "Dein Mainboard braucht einen anderen Treiber, der die Lüfter auch steuern kann."
+
+msgid "Search for fans"
+msgstr "Lüfter suchen"
+
+msgid "Set up driver"
+msgstr "Treiber einrichten"
+
+msgid "Set up fan driver"
+msgstr "Lüfter-Treiber einrichten"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "The system asks for your password."
+msgstr "Das System fragt nach deinem Passwort."
+
+msgid "Searching for the fan chip …"
+msgstr "Suche den Lüfter-Chip …"
+
+msgid "Installing what is needed to build the driver. This can take a few minutes."
+msgstr "Installiere, was zum Bauen des Treibers nötig ist. Das kann ein paar Minuten dauern."
+
+msgid "Building the driver …"
+msgstr "Baue den Treiber …"
+
+msgid "Installing the driver. This can take a few minutes."
+msgstr "Installiere den Treiber. Das kann ein paar Minuten dauern."
+
+msgid "Loading the driver …"
+msgstr "Lade den Treiber …"
+
+msgid "Testing the fans. They get quieter first and then loud for a few seconds."
+msgstr "Teste die Lüfter. Sie werden erst leiser und dann ein paar Sekunden laut."
+
+msgid "Your fans can be controlled. In the test one fan went from {} to {} RPM."
+msgstr "Deine Lüfter lassen sich steuern. Im Test ging ein Lüfter von {} auf {} U/min."
+
+msgid "The driver is loaded, but the fans do not react. Newer MSI boards need an extra setting for that. The driver still calls it a trial feature."
+msgstr "Der Treiber ist geladen, aber die Lüfter reagieren nicht. Neuere MSI-Boards brauchen dafür einen Zusatz. Beim Treiber gilt er noch als Testfunktion."
+
+msgid "The driver is loaded, but the fans did not react in the test. Check in the BIOS whether the fans are set to a fixed speed."
+msgstr "Der Treiber ist geladen, aber die Lüfter haben im Test nicht reagiert. Schau im BIOS nach, ob sie auf eine feste Drehzahl eingestellt sind."
+
+msgid "The driver works, but no running fan was found for the test."
+msgstr "Der Treiber läuft, aber für den Test wurde kein drehender Lüfter gefunden."
+
+msgid "Found. Your fans can be controlled now, also after a restart."
+msgstr "Gefunden. Deine Lüfter lassen sich jetzt steuern, auch nach einem Neustart."
+
+msgid "The fan chip was found, but this driver can only read it. Close this window to see the next step."
+msgstr "Der Lüfter-Chip wurde gefunden, aber dieser Treiber kann ihn nur auslesen. Schließe das Fenster, dann siehst du den nächsten Schritt."
+
+msgid "No fan chip was found with the drivers of Linux."
+msgstr "Mit den Treibern von Linux wurde kein Lüfter-Chip gefunden."
+
+msgid "Your system was updated and has to be restarted first. Then try again."
+msgstr "Dein System wurde aktualisiert und muss erst neu gestartet werden. Versuche es danach noch einmal."
+
+msgid "The matching headers for your kernel are missing, so the driver cannot be built."
+msgstr "Die passenden Header für deinen Kernel fehlen, deshalb lässt sich der Treiber nicht bauen."
+
+msgid "The driver could not be loaded. Your system only accepts signed drivers. The old driver is active again."
+msgstr "Der Treiber ließ sich nicht laden. Dein System nimmt nur signierte Treiber an. Der alte Treiber ist wieder aktiv."
+
+msgid "The driver could not be loaded. The old driver is active again."
+msgstr "Der Treiber ließ sich nicht laden. Der alte Treiber ist wieder aktiv."
+
+msgid "That did not work. The last messages are below."
+msgstr "Das hat nicht geklappt. Unten stehen die letzten Meldungen."
+
+msgid "Install the driver"
+msgstr "Treiber installieren"
+
+msgid "nct6687d-dkms-git from the AUR, which is run by the community"
+msgstr "nct6687d-dkms-git aus dem AUR, das die Community pflegt"
+
+msgid "Block the old driver"
+msgstr "Alten Treiber sperren"
+
+msgid "nct6683 can only read"
+msgstr "nct6683 kann nur auslesen"
+
+msgid "Load the new driver at every start"
+msgstr "Neuen Treiber bei jedem Start laden"
+
+msgid "Test the fans for a few seconds"
+msgstr "Lüfter ein paar Sekunden testen"
+
+msgid "Your system only accepts signed drivers"
+msgstr "Dein System nimmt nur signierte Treiber an"
+
+msgid "If the new driver is not signed, it cannot be loaded. Then the old driver stays active."
+msgstr "Ist der neue Treiber nicht signiert, lässt er sich nicht laden. Dann bleibt der alte aktiv."
+
+msgid "On your system this does not work automatically yet. You can enter these commands in a terminal:"
+msgstr "Auf deinem System geht das noch nicht automatisch. Du kannst diese Befehle in einem Terminal eingeben:"
+
+msgid "Your system only accepts signed drivers. You may have to confirm a key at the next start."
+msgstr "Dein System nimmt nur signierte Treiber an. Vielleicht musst du beim nächsten Start einen Schlüssel bestätigen."
+
+msgid "Another program controls the fans. Press Fix at the top first."
+msgstr "Ein anderes Programm steuert die Lüfter. Drücke zuerst oben auf Beheben."
+
+msgid "Show steps"
+msgstr "Schritte anzeigen"
+
+msgid "Show commands"
+msgstr "Befehle anzeigen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Set up"
+msgstr "Einrichten"
+
+msgid "Try extra setting"
+msgstr "Zusatz ausprobieren"
+
+msgid "Test the fans"
+msgstr "Lüfter testen"
+
+msgid "Checks whether your fans react. They get quieter first and then loud for a few seconds."
+msgstr "Prüft, ob deine Lüfter reagieren. Sie werden erst leiser und dann ein paar Sekunden laut."
+
+msgid "Start test"
+msgstr "Test starten"
+
+msgid "The extra setting did not help and was removed again. Check in the BIOS whether the fans are set to a fixed speed."
+msgstr "Der Zusatz hat nicht geholfen und wurde wieder entfernt. Schau im BIOS nach, ob die Lüfter auf eine feste Drehzahl eingestellt sind."
+
+msgid "Changes in {}"
+msgstr "Änderungen in {}"
+
+msgid "Text from {}"
+msgstr "Text von {}"
+
+msgid "Open vendor page"
+msgstr "Herstellerseite öffnen"
+
+msgid "the update tool"
+msgstr "das Update-Werkzeug"
+
+msgid "Installed"
+msgstr "Installiert"
+
+msgid "Newest at {}"
+msgstr "Neueste bei {}"
+
+msgid "Show changes"
+msgstr "Änderungen ansehen"
+
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgid "Asking {} for the newest version …"
+msgstr "{} wird nach der neuesten Version gefragt …"
+
+msgid "There is a newer BIOS for your mainboard."
+msgstr "Es gibt ein neueres BIOS für dein Mainboard."
+
+msgid "Your BIOS is up to date. You do not have to do anything."
+msgstr "Dein BIOS ist aktuell. Du musst nichts tun."
+
+msgid "Your version is not in the vendor's list. Compare the two before you update."
+msgstr "Deine Version steht nicht in der Liste des Herstellers. Vergleiche beide, bevor du ein Update machst."
+
+msgid "No connection to the vendor. Check your internet connection."
+msgstr "Keine Verbindung zum Hersteller. Prüfe deine Internetverbindung."
+
+msgid "Download and check the file"
+msgstr "Datei laden und prüfen"
+
+msgid "Choose and check the file"
+msgstr "Datei auswählen und prüfen"
+
+msgid "Does it fit this mainboard? Is it complete?"
+msgstr "Passt sie zu diesem Mainboard? Ist sie vollständig?"
+
+msgid "Download {}"
+msgstr "{} laden"
+
+msgid "Choose own file"
+msgstr "Eigene Datei wählen"
+
+msgid "{} fits your mainboard."
+msgstr "{} passt zu deinem Mainboard."
+
+msgid "The name of {} does not clearly say which mainboard it is for. Compare model and revision with the vendor page."
+msgstr "Der Name von {} verrät nicht eindeutig, für welches Mainboard die Datei ist. Vergleiche Modell und Revision mit der Herstellerseite."
+
+msgid "I compared it, the file is for my mainboard"
+msgstr "Ich habe verglichen, die Datei ist für mein Mainboard"
+
+msgid "The file is damaged or incomplete. Download it again."
+msgstr "Die Datei ist beschädigt oder unvollständig. Lade sie noch einmal."
+
+msgid "This file is for a different mainboard. It will not be used."
+msgstr "Diese Datei ist für ein anderes Mainboard. Sie wird nicht verwendet."
+
+msgid "No clear BIOS file was found in it."
+msgstr "Darin wurde keine eindeutige BIOS-Datei gefunden."
+
+msgid "The download was interrupted. Check your internet connection."
+msgstr "Der Download wurde unterbrochen. Prüfe deine Internetverbindung."
+
+msgid "The vendor refused the download. Load the file on the vendor page and choose it here."
+msgstr "Der Hersteller hat den Download abgelehnt. Lade die Datei auf der Herstellerseite und wähle sie hier aus."
+
+msgid "The file could not be read or saved."
+msgstr "Die Datei konnte nicht gelesen oder gespeichert werden."
+
+msgid "Copy to a USB stick"
+msgstr "Auf USB-Stick kopieren"
+
+msgid "The stick needs the FAT32 format. Existing files stay."
+msgstr "Der Stick muss FAT32 haben. Vorhandene Dateien bleiben erhalten."
+
+msgid "Copying …"
+msgstr "Kopiere …"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "No USB stick found. Plug one in."
+msgstr "Kein USB-Stick gefunden. Steck einen ein."
+
+msgid "Copied and compared: {}"
+msgstr "Kopiert und verglichen: {}"
+
+msgid "The stick could not be opened. Open it once in your file manager."
+msgstr "Der Stick konnte nicht geöffnet werden. Öffne ihn einmal im Dateimanager."
+
+msgid "There is not enough space on the stick."
+msgstr "Auf dem Stick ist nicht genug Platz."
+
+msgid "There is already a different file called {} on the stick. Move it away first."
+msgstr "Auf dem Stick liegt schon eine andere Datei mit dem Namen {}. Verschiebe sie zuerst."
+
+msgid "Copying failed. Is the stick write-protected?"
+msgstr "Das Kopieren hat nicht geklappt. Ist der Stick schreibgeschützt?"
+
+msgid "Restart and open {}"
+msgstr "Neu starten und {} öffnen"
+
+msgid "The PC starts directly into the BIOS. Click {} there and choose the file on the stick."
+msgstr "Der PC startet direkt ins BIOS. Klicke dort auf {} und wähle die Datei auf dem Stick aus."
+
+msgid "Restart into the BIOS"
+msgstr "Ins BIOS neu starten"
+
+msgid "Your PC cannot start directly into the BIOS. Restart it yourself and press Del or F2 several times right away."
+msgstr "Dein PC kann nicht direkt ins BIOS starten. Starte ihn selbst neu und drücke sofort mehrmals Entf oder F2."
+
+msgid "The restart did not work. Restart the PC yourself and press Del or F2 several times right away."
+msgstr "Der Neustart hat nicht geklappt. Starte den PC selbst neu und drücke sofort mehrmals Entf oder F2."
+
+msgid "Before the restart"
+msgstr "Vor dem Neustart"
+
+msgid "Save open files. Never switch the PC off during the update, otherwise it may not start anymore."
+msgstr "Speichere offene Dateien. Schalte den PC während des Updates nie aus, sonst startet er vielleicht nicht mehr."
+
+msgid "BIOS settings such as EXPO or XMP, boot order and fan curves may be reset. Note them or take photos."
+msgstr "BIOS-Einstellungen wie EXPO oder XMP, Startreihenfolge und Lüfterkurven werden eventuell zurückgesetzt. Notiere sie oder mach Fotos."
+
+msgid "Secure Boot is on. Own keys can be lost. Then Linux may only start again once you set them up again or switch Secure Boot off."
+msgstr "Secure Boot ist an. Eigene Schlüssel können verloren gehen. Dann startet Linux eventuell erst wieder, wenn du sie neu einrichtest oder Secure Boot ausschaltest."
+
+msgid "Your drive is encrypted. Have the password ready. Automatic unlocking may stop working."
+msgstr "Dein Laufwerk ist verschlüsselt. Halte das Passwort bereit. Automatisches Entsperren klappt danach eventuell nicht mehr."
+
+msgid "Windows with BitLocker was found. Have the recovery key ready."
+msgstr "Windows mit BitLocker wurde gefunden. Halte den Wiederherstellungsschlüssel bereit."
+
+msgid "Understood, I will not switch the PC off during the update"
+msgstr "Verstanden, ich schalte den PC während des Updates nicht aus"
+
+msgid "Read the notes below first and tick the box."
+msgstr "Lies zuerst die Hinweise unten und setze den Haken."
+
+msgid "There is no automatic search for this vendor. Open the vendor page and download the BIOS there. The finished file is recognised by itself."
+msgstr "Für diesen Hersteller gibt es keine automatische Suche. Öffne die Herstellerseite und lade dort das BIOS. Die fertige Datei wird von selbst erkannt."
+
+msgid "Your mainboard was not found automatically. Open the vendor page and download the BIOS there. The finished file is recognised by itself."
+msgstr "Dein Mainboard wurde nicht automatisch gefunden. Öffne die Herstellerseite und lade dort das BIOS. Die fertige Datei wird von selbst erkannt."
+
+msgid "{} does not allow the automatic search. Open the vendor page and download the BIOS there. The finished file is recognised by itself."
+msgstr "{} lässt die automatische Suche nicht zu. Öffne die Herstellerseite und lade dort das BIOS. Die fertige Datei wird von selbst erkannt."
+
+msgid "Waiting for the BIOS file in your download folder. If you saved it somewhere else, press Choose own file."
+msgstr "Warte auf die BIOS-Datei in deinem Download-Ordner. Liegt sie woanders, klicke auf „Eigene Datei wählen“."
+
+msgid "Compare the checksum with the vendor page: {}"
+msgstr "Vergleiche die Prüfsumme (SHA-256) mit der Herstellerseite: {}"
+
+msgid "In the BIOS list"
+msgstr "In der BIOS-Liste"
+
+msgid "Your BIOS is as new as the entry in the list."
+msgstr "Dein BIOS ist so neu wie der Eintrag in der Liste."
+
+msgid "From the shared list on GitHub, reported on {}. {} may already have a newer one, the vendor page shows it."
+msgstr "Aus der gemeinsamen Liste auf GitHub, gemeldet am {}. Vielleicht hat {} schon ein neueres, das siehst du auf der Herstellerseite."
+
+msgid "This version is not in the BIOS list yet. Help others with the same mainboard:"
+msgstr "Diese Version fehlt noch in der BIOS-Liste. Hilf anderen mit dem gleichen Mainboard:"
+
+msgid "Your mainboard is not in the BIOS list yet. Report it, so that it can be added:"
+msgstr "Dein Mainboard fehlt noch in der BIOS-Liste. Melde es, damit es dazukommen kann:"
+
+msgid "Sending …"
+msgstr "Sende …"
+
+msgid "Report without account"
+msgstr "Ohne Konto melden"
+
+msgid "Open GitHub issue"
+msgstr "GitHub-Issue eröffnen"
+
+msgid "Reported, thank you!"
+msgstr "Gemeldet, danke!"
+
+msgid "Not sent, there is no connection."
+msgstr "Nicht gesendet, es gibt keine Verbindung."
+
+msgid "Not sent, too many reports. Try again in an hour."
+msgstr "Nicht gesendet, zu viele Meldungen. Versuche es in einer Stunde noch einmal."
+
+msgid "Not sent, the report was not accepted. Please use the GitHub issue."
+msgstr "Nicht gesendet, die Meldung wurde nicht angenommen. Bitte nimm das GitHub-Issue."
+
+msgid "Report missing mainboards and new versions automatically from now on"
+msgstr "Fehlende Mainboards und neue Versionen künftig automatisch melden"
+
+msgid "Only mainboard, BIOS version, link and checksum are sent. No name, no serial number."
+msgstr "Gesendet werden nur Mainboard, BIOS-Version, Link und Prüfsumme. Kein Name, keine Seriennummer."
+
+msgid "Report BIOS versions automatically"
+msgstr "BIOS-Versionen automatisch melden"
+
+msgid "Sends missing mainboards and new BIOS versions to the developer. Only mainboard, BIOS version, link and checksum, no name and no serial number."
+msgstr "Schickt fehlende Mainboards und neue BIOS-Versionen an den Entwickler. Nur Mainboard, BIOS-Version, Link und Prüfsumme, kein Name und keine Seriennummer."
+
+msgid "Formatting …"
+msgstr "Formatiere …"
+
+msgid "Format and copy"
+msgstr "Formatieren und kopieren"
+
+msgid "This stick does not have FAT32. Formatting deletes everything on it."
+msgstr "Dieser Stick hat kein FAT32. Beim Formatieren wird alles darauf gelöscht."
+
+msgid "The stick is no longer the same. Nothing was deleted. Please select it again."
+msgstr "Der Stick ist nicht mehr derselbe. Es wurde nichts gelöscht. Bitte wähle ihn neu aus."
+
+msgid "The stick is in use. Close all windows and files on it and try again."
+msgstr "Der Stick wird gerade benutzt. Schließe alle Fenster und Dateien darauf und versuche es noch einmal."
+
+msgid "The programs for formatting are missing. Install the package dosfstools and try again."
+msgstr "Die Programme zum Formatieren fehlen. Installiere das Paket dosfstools und versuche es noch einmal."
+
+msgid "Formatting failed. Unplug the stick, plug it in again and retry."
+msgstr "Das Formatieren hat nicht geklappt. Zieh den Stick ab, steck ihn wieder ein und versuche es noch einmal."
+
+msgid "Format USB stick?"
+msgstr "USB-Stick formatieren?"
+
+msgid "All files on this stick will be deleted. This cannot be undone. Afterwards the stick has FAT32 and the BIOS file is copied."
+msgstr "Alle Dateien auf diesem Stick werden gelöscht. Das lässt sich nicht rückgängig machen. Danach hat der Stick FAT32 und die BIOS-Datei wird kopiert."
+
+msgid "This drive is unusually large for a stick. Is it perhaps an external hard drive with your data?"
+msgstr "Dieses Laufwerk ist für einen Stick ungewöhnlich groß. Ist es vielleicht eine externe Festplatte mit deinen Daten?"
+
+msgid "The stick may be deleted completely"
+msgstr "Der Stick darf komplett gelöscht werden"
+
+msgid "Delete and copy"
+msgstr "Löschen und kopieren"
+
+msgid "The stick needs the FAT32 format."
+msgstr "Der Stick muss FAT32 haben."

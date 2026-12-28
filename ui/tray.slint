@@ -1,0 +1,26 @@
+export component Tray inherits SystemTrayIcon {
+    in property <bool> active;
+    callback open();
+    callback reset();
+    callback quit();
+    icon: @image-url("../packaging/dream-control-center.svg");
+    title: "Dream Control Center";
+    tooltip: "Dream Control Center";
+    clicked => { root.open(); }
+    Menu {
+        MenuItem {
+            title: @tr("Open");
+            activated => { root.open(); }
+        }
+        MenuItem {
+            title: @tr("Reset everything");
+            enabled: root.active;
+            activated => { root.reset(); }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: @tr("Quit");
+            activated => { root.quit(); }
+        }
+    }
+}

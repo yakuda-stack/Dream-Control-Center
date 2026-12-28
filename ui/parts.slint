@@ -1,0 +1,90 @@
+import { Theme } from "types.slint";
+
+export component Panel inherits Rectangle {
+    background: Theme.panel;
+    border-radius: 12px;
+}
+
+export component ValueRow inherits Rectangle {
+    in property <string> name;
+    in property <string> value;
+    height: 44px;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        Text {
+            text: root.name;
+            color: Theme.muted;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.value;
+            color: Theme.text;
+            font-weight: 600;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+        }
+    }
+}
+
+export component Gauge inherits Panel {
+    in property <string> title;
+    in property <string> value;
+    in property <string> detail;
+    in property <float> percent;
+    private property <float> shown: clamp(root.percent, 0, 99.9);
+    private property <angle> end: root.shown * 3.6deg;
+    height: 156px;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    HorizontalLayout {
+        padding: 20px;
+        spacing: 18px;
+        Rectangle {
+            width: 116px;
+            Path {
+                viewbox-width: 116;
+                viewbox-height: 116;
+                stroke: Theme.line;
+                stroke-width: 12px;
+                MoveTo { x: 58; y: 8; }
+                ArcTo { x: 58; y: 108; radius-x: 50; radius-y: 50; sweep: true; }
+                ArcTo { x: 58; y: 8; radius-x: 50; radius-y: 50; sweep: true; }
+            }
+            if root.shown >= 0.5: Path {
+                viewbox-width: 116;
+                viewbox-height: 116;
+                stroke: Theme.accent;
+                stroke-width: 12px;
+                MoveTo { x: 58; y: 8; }
+                ArcTo {
+                    x: 58 + 50 * sin(root.end);
+                    y: 58 - 50 * cos(root.end);
+                    radius-x: 50;
+                    radius-y: 50;
+                    sweep: true;
+                    large-arc: root.shown > 50;
+                }
+            }
+            Text {
+                text: root.percent < 0 ? "–" : round(root.percent) + " %";
+                color: Theme.text;
+                font-size: 23px;
+                font-weight: 700;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            Text { text: root.title; color: Theme.text; font-size: 16px; font-weight: 600; overflow: elide; }
+            Text { text: root.value; color: Theme.text; font-size: 21px; font-weight: 600; overflow: elide; }
+            Text { text: root.detail; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+        }
+    }
+}

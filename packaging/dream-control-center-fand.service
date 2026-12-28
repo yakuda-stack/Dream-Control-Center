@@ -1,0 +1,15 @@
+[Unit]
+Description=Dream Control Center fan control
+After=systemd-modules-load.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/dream-control-center --fan-daemon
+ExecStopPost=/usr/bin/dream-control-center --fan-restore
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

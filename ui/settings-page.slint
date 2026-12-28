@@ -1,0 +1,138 @@
+import { Button, Switch } from "std-widgets.slint";
+import { Theme, BlockerRow, BlockerState, Problem, Fans, Driver, Bios } from "types.slint";
+
+component SwitchRow inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> detail;
+    in-out property <bool> checked;
+    callback toggled();
+    spacing: 14px;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: center;
+        spacing: 4px;
+        Text { text: root.title; color: Theme.text; font-size: 15px; font-weight: 600; }
+        Text { text: root.detail; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+    }
+    Switch {
+        checked <=> root.checked;
+        toggled => { root.toggled(); }
+    }
+}
+
+export component SettingsPage inherits Rectangle {
+    in property <[BlockerRow]> rows;
+    in property <bool> blocked;
+    in-out property <bool> tray-on;
+    in property <Problem> problem;
+    in property <string> problem-name;
+    callback restart-blocker(string);
+    callback pick-program();
+    callback set-tray(bool);
+    VerticalLayout {
+        padding: 28px;
+        spacing: 14px;
+        alignment: start;
+        Text { text: @tr("Settings"); color: Theme.text; font-size: 26px; font-weight: 700; }
+        Text { text: @tr("General"); color: Theme.text; font-size: 18px; font-weight: 600; }
+        SwitchRow {
+            title: @tr("Keep running in the tray");
+            detail: @tr("Closing the window keeps a symbol in the taskbar. Your fan settings stay active either way.");
+            checked <=> root.tray-on;
+            toggled => { root.set-tray(self.checked); }
+        }
+        SwitchRow {
+            title: @tr("Allow free curves");
+            detail: @tr("Fans may then get slower again when it gets hotter, for example 100 % at 40 °C and 80 % at 60 °C.");
+            checked <=> Fans.free-curves;
+            toggled => { Fans.set-free-curves(self.checked); }
+        }
+        SwitchRow {
+            title: @tr("Report BIOS versions automatically");
+            detail: @tr("Sends missing mainboards and new BIOS versions to the developer. Only mainboard, BIOS version, link and checksum, no name and no serial number.");
+            checked <=> Bios.auto-report;
+            toggled => { Bios.set-auto-report(self.checked); }
+        }
+        if Fans.found: HorizontalLayout {
+            spacing: 14px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 4px;
+                Text { text: @tr("Test the fans"); color: Theme.text; font-size: 15px; font-weight: 600; }
+                Text {
+                    text: @tr("Checks whether your fans react. They get quieter first and then loud for a few seconds.");
+                    color: Theme.muted;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+            }
+            Button {
+                enabled: !root.blocked && !Driver.running && !Fans.busy;
+                text: @tr("Start test");
+                clicked => { Driver.test(); }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.line; }
+        Text { text: @tr("Blocked programs"); color: Theme.text; font-size: 18px; font-weight: 600; }
+        Text {
+            text: @tr("These programs control the fans or were stopped by Dream Control Center.");
+            color: Theme.muted;
+            font-size: 15px;
+            wrap: word-wrap;
+        }
+        if root.problem != Problem.none: Text {
+            text: root.problem == Problem.stop
+                ? @tr("{} could not be stopped or disabled.", root.problem-name)
+                : @tr("{} could not be started.", root.problem-name);
+            color: Theme.danger;
+            font-size: 15px;
+            wrap: word-wrap;
+        }
+        if root.rows.length == 0: Text {
+            text: @tr("No blocked programs.");
+            color: Theme.muted;
+            font-size: 15px;
+        }
+        for row in root.rows: Rectangle {
+            height: 68px;
+            border-radius: 12px;
+            background: Theme.panel;
+            border-width: 1px;
+            border-color: Theme.line;
+            HorizontalLayout {
+                padding: 14px;
+                spacing: 12px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text {
+                        text: row.name != "" ? row.name : @tr("Unknown program");
+                        color: Theme.text;
+                        font-size: 15px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: row.state == BlockerState.running
+                            ? @tr("Controls the fans right now")
+                            : row.state == BlockerState.stopped
+                                ? (row.date == "" ? @tr("Stopped by Dream Control Center") : @tr("Stopped by Dream Control Center on {}", row.date))
+                                : row.state == BlockerState.disabled
+                                    ? (row.date == "" ? @tr("Disabled permanently by Dream Control Center") : @tr("Disabled permanently by Dream Control Center on {}", row.date))
+                                    : @tr("Not recognized, the fans are in manual mode");
+                        color: Theme.muted;
+                        font-size: 13px;
+                    }
+                }
+                if row.state == BlockerState.unknown: Button {
+                    text: @tr("Select program");
+                    clicked => { root.pick-program(); }
+                }
+                if row.state == BlockerState.stopped || row.state == BlockerState.disabled: Button {
+                    text: row.state == BlockerState.disabled ? @tr("Release") : @tr("Start again");
+                    clicked => { root.restart-blocker(row.unit); }
+                }
+            }
+        }
+    }
+}

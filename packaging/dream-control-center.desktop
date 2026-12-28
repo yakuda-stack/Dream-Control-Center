@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Dream Control Center
+GenericName=Hardware Control
+GenericName[de]=Hardware-Steuerung
+Comment=Easy fan control and BIOS update helper
+Comment[de]=Einfache Lüftersteuerung und BIOS-Update-Helfer
+Exec=dream-control-center
+Icon=dream-control-center
+Terminal=false
+StartupNotify=true
+StartupWMClass=dream-control-center
+Categories=System;Settings;HardwareSettings;
+Keywords=fan;cooling;bios;mainboard;motherboard;Lüfter;

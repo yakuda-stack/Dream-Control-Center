@@ -1,0 +1,90 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Overview, TempType, Driver, DriverPlan, TempRow, Names } from "types.slint";
+import { Panel, Gauge, ValueRow } from "parts.slint";
+import { DriverBanner } from "driver.slint";
+
+export component OverviewPage inherits Rectangle {
+    pure function temp-name(row: TempRow) -> string {
+        if row.kind == TempType.board { return @tr("Mainboard temperature"); }
+        if row.kind == TempType.vrm { return @tr("Voltage regulator temperature"); }
+        if row.kind == TempType.chipset { return @tr("Chipset temperature"); }
+        return row.number > 0 ? @tr("SSD {} temperature", row.number) : @tr("SSD temperature");
+    }
+    pure function degrees(value: float) -> string {
+        return value < 0 ? "–" : round(value) + " °C";
+    }
+
+    if !Overview.ready: Text { text: @tr("Reading sensors …"); color: Theme.muted; font-size: 15px; }
+
+    if Overview.ready: ScrollView {
+        VerticalLayout {
+            padding: 28px;
+            spacing: 20px;
+            alignment: start;
+            Text { text: @tr("Overview"); color: Theme.text; font-size: 26px; font-weight: 700; }
+            HorizontalLayout {
+                spacing: 20px;
+                Gauge {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    min-width: 0px;
+                    title: @tr("Processor");
+                    percent: Overview.cpu.load;
+                    value: root.degrees(Overview.cpu.temp);
+                    detail: Overview.cpu.name;
+                }
+                if Overview.has-gpu: Gauge {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    min-width: 0px;
+                    title: @tr("Graphics card");
+                    percent: Overview.gpu.load;
+                    value: root.degrees(Overview.gpu.temp);
+                    detail: Overview.gpu.name;
+                }
+                Gauge {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    min-width: 0px;
+                    title: @tr("Memory");
+                    percent: Overview.memory-percent;
+                    value: round(Overview.memory-used * 10) / 10 + " GiB";
+                    detail: @tr("of {} GiB in use", round(Overview.memory-total));
+                }
+            }
+            if Driver.plan != DriverPlan.nothing: DriverBanner { }
+            HorizontalLayout {
+                spacing: 20px;
+                Panel {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    min-width: 0px;
+                    VerticalLayout {
+                        padding: 20px;
+                        alignment: start;
+                        Text { text: @tr("Fans"); color: Theme.text; font-size: 16px; font-weight: 600; height: 34px; }
+                        for row in Overview.fans: ValueRow { name: Names.fan(row.kind, row.number); value: @tr("{} RPM", row.rpm); }
+                        if Overview.silent-fans > 0: ValueRow {
+                            name: @tr("Connectors without a signal");
+                            value: Overview.silent-fans;
+                        }
+                    }
+                }
+                Panel {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    min-width: 0px;
+                    VerticalLayout {
+                        padding: 20px;
+                        alignment: start;
+                        Text { text: @tr("Mainboard and system"); color: Theme.text; font-size: 16px; font-weight: 600; height: 34px; }
+                        for row in Overview.temps: ValueRow { name: root.temp-name(row); value: root.degrees(row.celsius); }
+                        if Overview.disk-percent >= 0: ValueRow { name: @tr("System drive in use"); value: round(Overview.disk-percent) + " %"; }
+                        ValueRow { name: @tr("BIOS version"); value: Overview.bios-version == "" ? "–" : Overview.bios-version; }
+                        ValueRow { name: @tr("BIOS date"); value: Overview.bios-date == "" ? "–" : Overview.bios-date; }
+                    }
+                }
+            }
+        }
+    }
+}

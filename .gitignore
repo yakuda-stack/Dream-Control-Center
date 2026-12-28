@@ -1,0 +1,7 @@
+target/
+build/
+*.AppImage
+*.zsync
+*.tar.gz
+*.pkg.tar.zst
+docs/notizen.md
